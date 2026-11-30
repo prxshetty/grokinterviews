@@ -3,12 +3,10 @@
 
 import { TranscriptHeader, TranscriptList, TranscriptDisplay } from '@/components/transcripts';
 import { useInterviewData } from '@/components/voice/shared/useInterviewData';
-import { useAuth } from '@/components/AuthProvider';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 
 export default function TranscriptsPage() {
-  const { profile } = useAuth();
   const {
     loading,
     voiceFilter,
@@ -65,7 +63,6 @@ export default function TranscriptsPage() {
               selectedScore={selectedScore}
               loadingScore={loadingScore}
               activeTab={activeTab}
-              profile={profile}
               onTabChange={setActiveTab}
             />
           </div>

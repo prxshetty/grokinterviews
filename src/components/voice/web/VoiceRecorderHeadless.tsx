@@ -115,7 +115,7 @@ const VoiceRecorderHeadless = forwardRef<VoiceRecorderHeadlessRef, VoiceRecorder
       setIsProcessing(true);
 
       if (!aiConfig?.apiKey) {
-        throw new Error('OpenAI API key required. Please configure your API key in Account Settings.');
+        throw new Error('OpenAI API key required. Please configure your API key in Settings.');
       }
 
       const formData = new FormData();

@@ -42,9 +42,8 @@ A comprehensive, enterprise-grade interview preparation platform featuring **3.6
 
 ### Prerequisites
 *   Node.js 18+ and npm
-*   Supabase account (for database)
-*   Groq API key (for AI features)
-*   Google Cloud TTS API key (for premium voice features)
+*   Supabase project (for the content database; no auth configuration needed)
+*   Your own provider API keys (OpenAI, Google, etc. for AI features, stored locally in the browser)
 
 ### Installation
 

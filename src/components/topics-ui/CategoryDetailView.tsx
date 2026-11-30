@@ -5,9 +5,7 @@ import { motion, type Variants, AnimatePresence } from 'framer-motion';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { QuestionWithAnswer } from '@/components/questions';
 import { LoadingSpinner, Accordion, ProgressBar } from '@/components/ui';
-import { TurnstileComponent } from '@/components/ui/turnstile';
 import { questionCache } from '@/utils/questionCache';
-import { useAuth } from '@/hooks/auth';
 import TopicCategoryGrid from './TopicCategoryGrid';
 import FloatingSettings from './FloatingSettings';
 
@@ -38,15 +36,9 @@ export default function CategoryDetailView({
   domain,
   onBackToMainCategories,
 }: CategoryDetailViewProps) {
-  const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  // Set user ID on questionCache when user changes
-  useEffect(() => {
-    questionCache.setUserId(user?.id);
-  }, [user?.id]);
 
   // Local state for UI elements
   const [isLoading, setIsLoading] = useState(false);
@@ -62,10 +54,6 @@ export default function CategoryDetailView({
 
   // Local state to store bookmark status
   const [bookmarkStatus, setBookmarkStatus] = useState<Record<number, boolean>>({});
-
-  // Turnstile verification state
-  const [isTurnstileVerified, setIsTurnstileVerified] = useState(false);
-  const [turnstileError, setTurnstileError] = useState<string | null>(null);
 
   // Local state for difficulty to handle filtering entirely on the client
   const [selectedDifficulty, setSelectedDifficulty] = useState<string | null>(() => searchParams.get('difficulty'));
@@ -308,9 +296,6 @@ export default function CategoryDetailView({
 
   // Auto-scroll to question or category section when question is highlighted from URL
   useEffect(() => {
-    // Wait for Turnstile verification before attempting to scroll - questions aren't in DOM until verified
-    if (!isTurnstileVerified) return undefined;
-
     if (highlightedQuestionId &&
       (memoizedFilteredQuestions.length > 0 || (hasGroupedQuestions && Object.keys(questionsByCategory).length > 0)) &&
       allowScrollEffect &&
@@ -362,7 +347,7 @@ export default function CategoryDetailView({
         }
       };
 
-      // Use requestAnimationFrame to ensure DOM has painted after Turnstile verification
+      // Use requestAnimationFrame to ensure DOM has painted
       const rafId = requestAnimationFrame(() => {
         // Double RAF to ensure layout is complete
         requestAnimationFrame(performScroll);
@@ -371,7 +356,7 @@ export default function CategoryDetailView({
       return () => cancelAnimationFrame(rafId);
     }
     return undefined;
-  }, [highlightedQuestionId, hasGroupedQuestions, questionsByCategory, searchParams, memoizedFilteredQuestions, allowScrollEffect, handledQuestionId, isTurnstileVerified]);
+  }, [highlightedQuestionId, hasGroupedQuestions, questionsByCategory, searchParams, memoizedFilteredQuestions, allowScrollEffect, handledQuestionId]);
 
 
 
@@ -473,43 +458,6 @@ export default function CategoryDetailView({
     }
   }, [searchParams, router, pathname, hasGroupedQuestions, questionsByCategory]);
 
-  // Turnstile handlers
-  const handleTurnstileVerify = useCallback((_token: string) => {
-    setIsTurnstileVerified(true);
-    setTurnstileError(null);
-
-    // Scroll to highlighted question after Turnstile verification
-    if (highlightedQuestionId && handledQuestionId !== highlightedQuestionId) {
-      // Wait for React to render the questions, then scroll
-      setTimeout(() => {
-        const scrollTarget = document.getElementById(`question-${highlightedQuestionId}`) ||
-          document.querySelector(`[data-value="${highlightedQuestionId}"]`);
-
-        if (scrollTarget) {
-          scrollTarget.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-          });
-          setHandledQuestionId(highlightedQuestionId);
-        }
-      }, 100);
-    }
-  }, [highlightedQuestionId, handledQuestionId]);
-
-
-
-
-
-  const handleTurnstileError = useCallback((error: string) => {
-    setIsTurnstileVerified(false);
-    setTurnstileError(error);
-  }, []);
-
-  const handleTurnstileExpire = useCallback(() => {
-    setIsTurnstileVerified(false);
-    setTurnstileError(null);
-  }, []);
-
   if (isLoading && !categoryDetails) {
     return (
       <LoadingSpinner
@@ -588,24 +536,7 @@ export default function CategoryDetailView({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            {!isTurnstileVerified ? (
-              <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                <div className="text-center mb-6">
-                </div>
-                <TurnstileComponent
-                  onVerify={handleTurnstileVerify}
-                  onError={handleTurnstileError}
-                  onExpire={handleTurnstileExpire}
-                  action="access-questions"
-                  className="mb-4"
-                />
-                {turnstileError && (
-                  <div className="text-red-600 dark:text-red-400 text-sm text-center">
-                    Verification failed: {turnstileError}
-                  </div>
-                )}
-              </div>
-            ) : hasGroupedQuestions ? (
+            {hasGroupedQuestions ? (
               <div className="no-select no-print">
                 <Accordion
                   type="single"
@@ -791,24 +722,7 @@ export default function CategoryDetailView({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              {!isTurnstileVerified ? (
-                <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                  <div className="text-center mb-6">
-                  </div>
-                  <TurnstileComponent
-                    onVerify={handleTurnstileVerify}
-                    onError={handleTurnstileError}
-                    onExpire={handleTurnstileExpire}
-                    action="access-questions"
-                    className="mb-4"
-                  />
-                  {turnstileError && (
-                    <div className="text-red-600 dark:text-red-400 text-sm text-center">
-                      Verification failed: {turnstileError}
-                    </div>
-                  )}
-                </div>
-              ) : memoizedFilteredQuestions.length > 0 ? (
+              {memoizedFilteredQuestions.length > 0 ? (
                 <div className="no-select no-print">
                   <Accordion
                     type="single"

@@ -167,7 +167,7 @@ export function AnswerDisplay({
           </p>
           <div className="flex flex-col gap-2 w-full max-w-xs items-center">
             {(error?.toLowerCase().includes('configure') || error?.toLowerCase().includes('api key') || error?.toLowerCase().includes('auth')) ? (
-              <Link href="/account?tab=ai-settings" className="w-full">
+              <Link href="/settings" className="w-full">
                 <Button variant="default" className="w-full bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200">
                   Configure AI Settings
                 </Button>

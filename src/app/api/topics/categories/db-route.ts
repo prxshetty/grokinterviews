@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { createClient, isNotFoundError } from '@/utils/supabase/server';
 import { createAdminClient, shouldUseAdminClient } from '@/utils/supabase/admin';
 import { Category, CategoryWithQuestions } from '@/types/database';
 
@@ -101,8 +101,12 @@ export async function GET(request: NextRequest) {
             .or(`name.eq.${topicId},slug.eq.${topicId}`) // Removed domain match since domain is now normalized
             .maybeSingle();
 
-          if (topicError || !topicData) {
+          if (topicError && !isNotFoundError(topicError)) {
             console.error(`Error fetching topic ID for ${topicId}:`, topicError);
+            return NextResponse.json({ error: 'Content database unavailable' }, { status: 503 });
+          }
+
+          if (!topicData) {
             return NextResponse.json({ error: `Topic not found: ${topicId}` }, { status: 404 });
           }
           topicIdResolved = topicData.id;

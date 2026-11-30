@@ -102,7 +102,6 @@ interface TranscriptDisplayProps {
   selectedScore: InterviewScore | null;
   loadingScore: boolean;
   activeTab: string;
-  profile: any;
   onTabChange: (tab: string) => void;
 }
 
@@ -112,7 +111,6 @@ export function TranscriptDisplay({
   selectedScore,
   loadingScore,
   activeTab,
-  profile,
   onTabChange
 }: TranscriptDisplayProps) {
   // Use utility function for voice avatar URL with fallback to DEFAULT_AVATAR_URL
@@ -208,9 +206,9 @@ export function TranscriptDisplay({
                         {transcript.interaction_type === 'user_response' && (
                           <div className="flex-shrink-0">
                             <Avatar className="h-8 w-8">
-                              <AvatarImage src={profile?.avatar_url || DEFAULT_AVATAR_URL} alt="User" />
+                              <AvatarImage src={DEFAULT_AVATAR_URL} alt="User" />
                               <AvatarFallback>
-                                {profile?.full_name?.charAt(0) || 'U'}
+                                {'U'}
                               </AvatarFallback>
                             </Avatar>
                           </div>
@@ -264,9 +262,9 @@ export function TranscriptDisplay({
                           {message.role === 'user' && (
                             <div className="flex-shrink-0">
                               <Avatar className="h-8 w-8">
-                                <AvatarImage src={profile?.avatar_url || DEFAULT_AVATAR_URL} alt="User" />
+                                <AvatarImage src={DEFAULT_AVATAR_URL} alt="User" />
                                 <AvatarFallback>
-                                  {profile?.full_name?.charAt(0) || 'U'}
+                                  {'U'}
                                 </AvatarFallback>
                               </Avatar>
                             </div>
@@ -316,9 +314,9 @@ export function TranscriptDisplay({
                           {flow.interactionType === 'user_response' && (
                             <div className="flex-shrink-0">
                               <Avatar className="h-8 w-8">
-                                <AvatarImage src={profile?.avatar_url || DEFAULT_AVATAR_URL} alt="User" />
+                                <AvatarImage src={DEFAULT_AVATAR_URL} alt="User" />
                                 <AvatarFallback>
-                                  {profile?.full_name?.charAt(0) || 'U'}
+                                  {'U'}
                                 </AvatarFallback>
                               </Avatar>
                             </div>

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
   if (!apiKey || !provider || !modelId) {
     return NextResponse.json({
-      error: 'AI configuration required. Please configure your API key in Account Settings.',
+      error: 'AI configuration required. Please configure your API key in Settings.',
       requires_ai_config: true
     }, { status: 400 });
   }
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
       if (errorMessage.includes('401') || errorMessage.includes('Unauthorized') || errorMessage.includes('invalid_api_key')) {
         return NextResponse.json(
-          { error: 'Invalid API key. Please check your API key in Account Settings.', type: 'auth_error' },
+          { error: 'Invalid API key. Please check your API key in Settings.', type: 'auth_error' },
           { status: 401 }
         );
       }
@@ -127,13 +127,13 @@ export async function POST(request: Request) {
           let errorType = 'unknown_error';
 
           if (errorMessage.includes('401') || errorMessage.includes('Unauthorized') || errorMessage.includes('invalid_api_key')) {
-            userFriendlyError = 'Invalid API key. Please check your API key in Account Settings.';
+            userFriendlyError = 'Invalid API key. Please check your API key in Settings.';
             errorType = 'auth_error';
           } else if (errorMessage.includes('429') || errorMessage.includes('rate limit')) {
             userFriendlyError = 'Rate limit exceeded. Please wait a moment and try again.';
             errorType = 'rate_limit';
           } else if (errorMessage.includes('model') || errorMessage.includes('does not exist')) {
-            userFriendlyError = 'Model not available. Please select a different model in Account Settings.';
+            userFriendlyError = 'Model not available. Please select a different model in Settings.';
             errorType = 'model_error';
           }
 
@@ -163,7 +163,7 @@ export async function POST(request: Request) {
 
     if (errorMessage.includes('401') || errorMessage.includes('Unauthorized') || errorMessage.includes('invalid_api_key')) {
       return NextResponse.json(
-        { error: 'Invalid API key. Please check your API key in Account Settings.', type: 'auth_error' },
+        { error: 'Invalid API key. Please check your API key in Settings.', type: 'auth_error' },
         { status: 401 }
       );
     }
@@ -177,7 +177,7 @@ export async function POST(request: Request) {
 
     if (errorMessage.includes('model') || errorMessage.includes('does not exist')) {
       return NextResponse.json(
-        { error: 'Model not available. Please select a different model in Account Settings.', type: 'model_error' },
+        { error: 'Model not available. Please select a different model in Settings.', type: 'model_error' },
         { status: 400 }
       );
     }

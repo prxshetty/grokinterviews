@@ -89,18 +89,13 @@ export default function PrivacyPolicy() {
         <section style={sectionStyle}>
           <h2 style={h2Style}>2. Information We Collect</h2>
 
-          <h3 style={h3Style}>2.1 Personal Information</h3>
-          <p style={pStyle}>When you create an account through Google OAuth, we collect:</p>
-          <ul style={ulStyle}>
-            <li style={liStyle}>Your Google profile information (name, email address, profile picture)</li>
-            <li style={liStyle}>Google account ID for authentication purposes</li>
-          </ul>
+          <h3 style={h3Style}>2.1 No Accounts, No Personal Information</h3>
+          <p style={pStyle}>GrokInterviews requires no registration and no sign-in. We do not collect names, email addresses, profile pictures, or account identifiers.</p>
 
           <h3 style={h3Style}>2.2 Local-First Storage</h3>
-          <p style={pStyle}>We prioritize your privacy by storing most data locally on your device:</p>
+          <p style={pStyle}>We prioritize your privacy by storing your data locally on your device:</p>
           <ul style={ulStyle}>
             <li style={liStyle}><strong>Local Data:</strong> Bookmarks, progress tracking, and API keys are stored in your browser's local storage and are not collected by our servers.</li>
-            <li style={liStyle}><strong>Email Only:</strong> We only store your email address for authentication purposes.</li>
           </ul>
 
           <h3 style={h3Style}>2.3 Technical Data</h3>
@@ -139,7 +134,6 @@ export default function PrivacyPolicy() {
           <h3 style={h3Style}>4.1 Third-Party Services</h3>
           <p style={pStyle}>We share information with the following third-party services:</p>
           <ul style={ulStyle}>
-            <li style={liStyle}><strong>Google:</strong> For authentication services (OAuth)</li>
             <li style={liStyle}><strong>OpenAI:</strong> For AI features (Direct communication using your API key) - Data is subject to <a href="https://openai.com/enterprise-privacy" target="_blank" rel="noopener noreferrer" style={linkStyle}>OpenAI's Enterprise Privacy</a></li>
             <li style={liStyle}><strong>Supabase:</strong> For database hosting and real-time features</li>
             <li style={liStyle}><strong>Vercel:</strong> For application hosting and analytics</li>
@@ -157,33 +151,29 @@ export default function PrivacyPolicy() {
 
           <h3 style={h3Style}>5.1 Data Storage</h3>
           <ul style={ulStyle}>
-            <li style={liStyle}>Your account data is stored securely using Supabase (PostgreSQL) with Row Level Security (RLS)</li>
+            <li style={liStyle}>We store no account or personal data on our servers. Public learning content is served from our database (Supabase/PostgreSQL).</li>
             <li style={liStyle}><strong>Local Storage:</strong> Bookmarks, progress, and API keys are stored exclusively on your local device.</li>
-            <li style={liStyle}>We implement secure access controls for authentication data.</li>
           </ul>
 
           <h3 style={h3Style}>5.2 Security Measures</h3>
           <ul style={ulStyle}>
             <li style={liStyle}>SSL/TLS encryption for all data transmission</li>
-            <li style={liStyle}>Secure authentication using Google OAuth 2.0</li>
             <li style={liStyle}>Regular security audits and updates</li>
             <li style={liStyle}>Access controls and monitoring systems</li>
             <li style={liStyle}>Data backup and recovery procedures</li>
           </ul>
 
           <h3 style={h3Style}>5.3 Data Retention</h3>
-          <p style={pStyle}>We retain your personal information for as long as your account is active or as needed to provide services. You may request deletion of your account and associated data at any time.</p>
+          <p style={pStyle}>We retain no personal information on our servers. Your bookmarks, progress, and settings live in your browser's local storage and you may clear them at any time through your browser settings.</p>
         </section>
 
         <section style={sectionStyle}>
           <h2 style={h2Style}>6. Your Rights and Choices</h2>
 
-          <h3 style={h3Style}>6.1 Account Control</h3>
+          <h3 style={h3Style}>6.1 Your Data Control</h3>
           <ul style={ulStyle}>
-            <li style={liStyle}><strong>Access:</strong> View and manage your profile information</li>
-            <li style={liStyle}><strong>Update:</strong> Modify your preferences and settings</li>
-            <li style={liStyle}><strong>Export:</strong> Request a copy of your data</li>
-            <li style={liStyle}><strong>Delete:</strong> Request deletion of your account and data</li>
+            <li style={liStyle}><strong>Update:</strong> Modify your preferences and settings in your browser at any time</li>
+            <li style={liStyle}><strong>Delete:</strong> Clear your bookmarks, progress, and settings by clearing your browser's local storage</li>
           </ul>
 
           <h3 style={h3Style}>6.2 Privacy Settings</h3>
@@ -200,7 +190,6 @@ export default function PrivacyPolicy() {
           <h2 style={h2Style}>7. Cookies and Tracking</h2>
           <p style={pStyle}>We use essential cookies and similar technologies to:</p>
           <ul style={ulStyle}>
-            <li style={liStyle}>Maintain your session and authentication state</li>
             <li style={liStyle}>Remember your locally-stored preferences</li>
             <li style={liStyle}>Analyze site usage and performance</li>
           </ul>

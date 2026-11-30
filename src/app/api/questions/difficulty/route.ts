@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
+import { createAdminClient, shouldUseAdminClient } from '@/utils/supabase/admin';
 
 export async function GET(request: NextRequest) {
-  const supabase = await createClient();
+  // Use admin client in development to bypass RLS
+  const supabase = shouldUseAdminClient()
+    ? createAdminClient()
+    : await createClient();
   try {
     const url = new URL(request.url);
     const difficulty = url.searchParams.get('difficulty');
@@ -79,18 +83,15 @@ export async function GET(request: NextRequest) {
     const categoryIds = categoriesData.map(category => category.id);
     console.log(`Found ${categoryIds.length} categories for domain ${domain}`);
     
-    // 3. Get user ID for progress lookup
-    const { data: { user } } = await supabase.auth.getUser();
-    const userId = user?.id;
-
-    // 4. Get questions that match both difficulty and category_id
+    // 3. Get questions that match both difficulty and category_id.
+    // No user tracking: progress lives in the browser, so status is always 'unseen'.
     const countQuery = supabase
       .from('questions')
       .select('id', { count: 'exact', head: true })
       .eq('difficulty', difficulty)
       .in('category_id', categoryIds);
-    
-    let questionsQuery = supabase
+
+    const questionsQuery = supabase
       .from('questions')
       .select(`
         id,
@@ -98,20 +99,10 @@ export async function GET(request: NextRequest) {
         difficulty,
         category_id,
         created_at,
-        keywords,
-        user_progress (
-          status
-        )
+        keywords
       `)
       .eq('difficulty', difficulty)
-      .in('category_id', categoryIds);
-      
-    // If we have a user, filter the sub-query
-    if (userId) {
-        questionsQuery = questionsQuery.eq('user_progress.user_id', userId);
-    }
-
-    questionsQuery = questionsQuery
+      .in('category_id', categoryIds)
       .order('id', { ascending: true })
       .range(from, to);
     
@@ -143,8 +134,7 @@ export async function GET(request: NextRequest) {
     // Simplified Question type for the final output
     const processedQuestions = questions?.map(q => ({
       ...q,
-      status: (q.user_progress || []).length > 0 && q.user_progress[0] ? q.user_progress[0].status : 'unseen',
-      user_progress: undefined // Remove the nested object
+      status: 'unseen'
     })) || [];
         
     return NextResponse.json(

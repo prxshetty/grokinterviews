@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
-import { createClient } from '@/utils/supabase/server';
 import { PromptService } from '../services/promptService';
 import { InterviewMode, InterviewModeConfig, PromptContext } from '../types';
 import { VOICE_CONFIG, VoiceOption } from '@/types/voice.types';
@@ -82,7 +81,7 @@ export async function POST(request: NextRequest) {
     // Validate API Key
     if (!apiKey) {
       return NextResponse.json(
-        { error: 'API key required. Please configure your OpenAI API key in Account Settings.', requires_ai_config: true },
+        { error: 'API key required. Please configure your OpenAI API key in Settings.', requires_ai_config: true },
         { status: 400 }
       );
     }
@@ -92,15 +91,7 @@ export async function POST(request: NextRequest) {
     // --- HANDLE WELCOME MESSAGE ---
     if (type === 'welcome') {
       try {
-        const supabase = await createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-
-        let userName: string | undefined;
-        if (user?.user_metadata?.full_name) {
-          userName = user.user_metadata.full_name;
-        } else if (user?.user_metadata?.name) {
-          userName = user.user_metadata.name;
-        }
+        const userName: string | undefined = undefined;
 
         let interviewerName: string | undefined;
         if (voiceName) {
@@ -148,31 +139,6 @@ export async function POST(request: NextRequest) {
     }
 
 
-
-    // Auth check (for user metadata in prompts, not for DB storage)
-    const supabase = await createClient();
-    const { data: { user: supabaseUser } } = await supabase.auth.getUser();
-
-    let user = supabaseUser;
-
-    // DEV BYPASS: Support mock admin user on localhost
-    if (!user && process.env.NODE_ENV === 'development') {
-      const devBypass = request.cookies.get('dev-bypass')?.value === 'true';
-      if (devBypass) {
-        user = {
-          id: '00000000-0000-0000-0000-000000000000',
-          email: 'admin@admin.com',
-          user_metadata: { full_name: 'Local Admin' }
-        } as any;
-      }
-    }
-
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
 
     const currentQuestionCount = conversationHistory.filter((msg: ConversationMessage) => msg.type === 'user').length;
     const isLastQuestion = currentQuestionCount >= 3;

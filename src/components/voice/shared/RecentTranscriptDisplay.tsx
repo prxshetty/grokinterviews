@@ -1,5 +1,4 @@
 import { useRef, useEffect, useMemo, memo, useCallback } from 'react';
-import { useAuth } from '@/components/AuthProvider';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Loader2 } from 'lucide-react';
 import { DEFAULT_AVATAR_URL } from '@/config';
@@ -33,7 +32,6 @@ const RecentTranscriptDisplay = memo(function RecentTranscriptDisplay({
   selectedVoice
 }: RecentTranscriptDisplayProps) {
   const voiceConfig = selectedVoice ? VOICE_CONFIG[selectedVoice] : undefined;
-  const { user, profile } = useAuth();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const lastTranscriptCountRef = useRef(0);
 
@@ -121,11 +119,11 @@ const RecentTranscriptDisplay = memo(function RecentTranscriptDisplay({
               <div className="flex-shrink-0">
                 <Avatar className="h-8 w-8">
                   <AvatarImage
-                    src={user?.user_metadata?.avatar_url || profile?.avatar_url || DEFAULT_AVATAR_URL}
-                    alt={profile?.full_name || user?.email || 'User'}
+                    src={DEFAULT_AVATAR_URL}
+                    alt="User"
                   />
                   <AvatarFallback>
-                    {profile?.full_name?.[0] || user?.email?.[0] || 'U'}
+                    U
                   </AvatarFallback>
                 </Avatar>
               </div>

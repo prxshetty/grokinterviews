@@ -1,31 +1,13 @@
 'use client';
 
-import { useState, Suspense, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/components/AuthProvider';
+import { useState, Suspense } from 'react';
 import { LoadingSpinner } from '@/components/ui';
-import { ModelSettings } from '@/components/account/model-settings';
-import { PreferenceSettings } from '@/components/account/preference-settings';
+import { ModelSettings } from '@/components/settings/model-settings';
+import { PreferenceSettings } from '@/components/settings/preference-settings';
 import { Cpu, Settings2 } from 'lucide-react';
 
-function AccountPageContent() {
-  const { user, profile, loading: authLoading } = useAuth();
-  const router = useRouter();
+function SettingsPageContent() {
   const [activeTab, setActiveTab] = useState<'model' | 'preferences'>('model');
-
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/signin');
-    }
-  }, [user, authLoading, router]);
-
-  if (authLoading || !profile) {
-    return (
-      <div className="flex items-center justify-center min-h-screen pt-32 sm:pt-36 md:pt-40">
-        <LoadingSpinner size="xl" text="Loading Settings..." fullScreen={false} />
-      </div>
-    );
-  }
 
   const tabs = [
     { id: 'model', label: 'Model', icon: Cpu },
@@ -86,7 +68,7 @@ function AccountPageContent() {
   );
 }
 
-function AccountPage() {
+function SettingsPage() {
   return (
     <Suspense
       fallback={
@@ -95,9 +77,9 @@ function AccountPage() {
         </div>
       }
     >
-      <AccountPageContent />
+      <SettingsPageContent />
     </Suspense>
   );
 }
 
-export default AccountPage;
+export default SettingsPage;
