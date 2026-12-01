@@ -568,45 +568,49 @@ button {
   bottom: 0;
   left: 0;
   height: 3px;
-  /* Height of the timer bar */
-  background-color: #34d399;
-  /* Default: Tailwind emerald-400 (for light mode) */
+  background-color: var(--paper-accent-strong);
   animation: shrink 5s linear forwards;
-  /* Now defined in tailwind.config.js */
   border-bottom-left-radius: inherit;
-  /* Match toast corner radius */
   border-bottom-right-radius: inherit;
-  /* Match toast corner radius */
 }
 
-/* Dark mode override for the timer bar color */
 .dark [data-sonner-toast]::after {
-  background-color: #10b981;
-  /* Dark Mode: Tailwind emerald-500 */
+  background-color: var(--paper-accent-strong);
 }
 
-/* Ensure toast container allows absolute positioning of pseudo-element */
 [data-sonner-toast] {
   overflow: hidden;
-  /* Keep the timer bar contained */
 }
 
-/* Solid styling for Sonner toast */
+/* Solid paper styling for Sonner toast */
 .sonner-solid-toast {
-  background: hsl(var(--background)) !important;
-  border: 1px solid hsl(var(--border)) !important;
-  color: hsl(var(--foreground)) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  background: var(--paper-sheet) !important;
+  border: 1px solid var(--paper-line-strong) !important;
+  color: var(--paper-ink) !important;
+  border-radius: 9px !important;
+  box-shadow: var(--paper-shadow-panel) !important;
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
 }
 
 .dark .sonner-solid-toast {
-  background: hsl(var(--card)) !important;
-  border-color: hsl(var(--border)) !important;
+  background: var(--paper-sheet) !important;
+  border-color: var(--paper-line-strong) !important;
 }
 
-/* Subtitle for solid toast */
+.sonner-solid-toast [data-title] {
+  color: var(--paper-ink) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
 .sonner-solid-toast [data-description] {
-  color: hsl(var(--muted-foreground)) !important;
+  color: var(--paper-muted) !important;
+  font-family: 'Satoshi', ui-sans-serif, system-ui, sans-serif !important;
+}
+
+.sonner-solid-toast [data-button] {
+  border-radius: 6px !important;
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace !important;
 }
 
 @keyframes flicker {
@@ -761,5 +765,113 @@ button {
   .no-print,
   .no-print * {
     display: none !important;
+  }
+}
+/* Topics workspace visual system */
+@layer base {
+  :root {
+    --paper-canvas: #f4ebe0;
+    --paper-sheet: #f9f2e8;
+    --paper-panel: #fbf7f1;
+    --paper-line: #ddd3c5;
+    --paper-line-strong: #c9bda9;
+    --paper-ink: #1d1b18;
+    --paper-muted: #6f6961;
+    --paper-accent: #cfe3b2;
+    --paper-accent-strong: #b9d494;
+    --paper-accent-ink: #2f3d1f;
+    --paper-callout: #e7ddf5;
+    --paper-callout-ink: #3d2f4f;
+    --paper-danger: #e5534b;
+    --paper-shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 18px 40px -30px rgba(80, 60, 35, 0.45);
+    --paper-shadow-pop: 1.5px 2.5px 0 0 #1d1b18;
+    --paper-shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 0 rgba(80, 60, 35, 0.08);
+  }
+
+  .dark {
+    --paper-canvas: #211e1a;
+    --paper-sheet: #28241f;
+    --paper-panel: #2c2722;
+    --paper-line: #342f28;
+    --paper-line-strong: #4a4238;
+    --paper-ink: #efe6d6;
+    --paper-muted: #a49a8d;
+    --paper-accent: #3f4c2b;
+    --paper-accent-strong: #556039;
+    --paper-accent-ink: #efe6d6;
+    --paper-callout: #493563;
+    --paper-callout-ink: #efe6d6;
+    --paper-danger: #e5534b;
+    --paper-shadow-panel: inset 0 1px 0 rgba(255, 240, 220, 0.04), 0 18px 40px -30px rgba(0, 0, 0, 0.65);
+    --paper-shadow-pop: 1.5px 2.5px 0 0 #050403;
+    --paper-shadow-control: inset 0 1px 0 rgba(255, 240, 220, 0.06), 0 1px 0 rgba(0, 0, 0, 0.25);
+  }
+}
+
+.topics-surface {
+  background-color: var(--paper-canvas);
+  color: var(--paper-ink);
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.topics-surface ::selection {
+  background: var(--paper-accent);
+  color: var(--paper-accent-ink);
+}
+
+.topics-surface :focus-visible {
+  outline: 2px solid var(--paper-accent-ink);
+  outline-offset: 2px;
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--paper-line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--paper-line) 55%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.paper-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-line-strong) transparent;
+  overscroll-behavior: contain;
+}
+
+.paper-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.paper-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.paper-scroll::-webkit-scrollbar-thumb {
+  background: var(--paper-line-strong);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topics-surface *,
+  .topics-surface *::before,
+  .topics-surface *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+.topics-shell-content > div:not([class]) {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+@media (max-width: 1023px) {
+  .topics-shell-content > div:not([class]) {
+    flex: none;
   }
 }

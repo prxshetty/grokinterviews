@@ -11,7 +11,6 @@ export { Button, buttonVariants } from './button';
 export { DemoButton } from './demo-button';
 
 export { Footer as FooterSection } from './footer-section';
-export { IconHover3D } from './icon-3d-hover';
 export { Input } from './input';
 export { default as LoadingSpinner, InlineLoadingSpinner } from './LoadingSpinner';
 export { Logo } from './Logo';

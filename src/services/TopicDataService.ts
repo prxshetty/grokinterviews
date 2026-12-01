@@ -5,6 +5,7 @@
 
 import DatabaseService from '@/services/DatabaseService';
 import { Question } from '@/types/database';
+import type { TopicResponse } from '@/types/topics';
 
 // Define TopicItem type directly in this file
 export type TopicItem = {
@@ -61,22 +62,17 @@ class TopicDataService {
    * Gets all section headers for a specific domain
    * @param domain The domain to get section headers for (e.g., 'ml', 'ai')
    */
-  async getSectionHeaders(domain: string): Promise<CategoryItem[]> {
-    try {
-      // Fetch section headers from the API (already sorted by display_order)
-      const response = await fetch(`/api/section-headers?domain=${domain}`);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch section headers: ${response.statusText}`);
-      }
-      const sectionHeaders = await response.json();
-      return sectionHeaders.map((header: any) => ({
-        id: `header-${header.id}`,
-        label: header.name
-      }));
-    } catch (error) {
-      console.error('Error fetching section headers:', error);
-      return [];
+  async getSectionHeaders(domain: string, signal?: AbortSignal): Promise<CategoryItem[]> {
+    // Fetch section headers from the API (already sorted by display_order)
+    const response = await fetch(`/api/section-headers?domain=${domain}`, signal ? { signal } : undefined);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch section headers: ${response.statusText}`);
     }
+    const sectionHeaders = await response.json();
+    return sectionHeaders.map((header: any) => ({
+      id: `header-${header.id}`,
+      label: header.name
+    }));
   }
 
   /**
@@ -84,22 +80,33 @@ class TopicDataService {
    * @param domain The domain (e.g., 'ml', 'ai')
    * @param sectionName The name of the section to get topics for
    */
-  async getTopicsBySection(domain: string, sectionName: string): Promise<CategoryItem[]> {
-    try {
-      // Fetch topics from the API (already sorted by created_at)
-      const response = await fetch(`/api/topics/by-section?domain=${domain}&sectionName=${encodeURIComponent(sectionName)}`);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch topics: ${response.statusText}`);
-      }
-      const topics = await response.json();
-      return topics.map((topic: any) => ({
-        id: `topic-${topic.id}`,
-        label: topic.name
-      }));
-    } catch (error) {
-      console.error('Error fetching topics by section:', error);
-      return [];
+  async getTopicsBySection(domain: string, sectionName: string, signal?: AbortSignal): Promise<CategoryItem[]> {
+    // Fetch topics from the API (already sorted by created_at)
+    const response = await fetch(
+      `/api/topics/by-section?domain=${domain}&sectionName=${encodeURIComponent(sectionName)}`,
+      signal ? { signal } : undefined
+    );
+    if (!response.ok) {
+      throw new Error(`Failed to fetch topics: ${response.statusText}`);
     }
+    const topics = await response.json();
+    return topics.map((topic: any) => ({
+      id: `topic-${topic.id}`,
+      label: topic.name
+    }));
+  }
+
+  /**
+   * Gets a topic with its categories and questions.
+   * @param topicId The topic ID in `topic-123` or numeric form
+   */
+  async getTopicDetails(topicId: string, signal?: AbortSignal): Promise<TopicResponse> {
+    const numericId = topicId.replace('topic-', '');
+    const response = await fetch(`/api/topics/topic-details?topicId=${numericId}`, signal ? { signal } : undefined);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch topic details: ${response.statusText}`);
+    }
+    return response.json();
   }
 
   /**

@@ -14,9 +14,11 @@ export function useResources({
   const [error, setError] = useState<string | null>(null);
   const [totalCount, setTotalCount] = useState<number>(0);
 
-  const fetchResources = useCallback(async () => {
+  const fetchResources = useCallback(async (signal?: AbortSignal) => {
     if (!questionId) {
-      setError('Question ID is required.');
+      setResources([]);
+      setTotalCount(0);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -36,7 +38,7 @@ export function useResources({
       }
 
       // Fetch from R2 Static JSON
-      const response = await fetch(`${r2Url}/resources/q-${questionId}.json`);
+      const response = await fetch(`${r2Url}/resources/q-${questionId}.json`, signal ? { signal } : undefined);
 
       if (!response.ok) {
         if (response.status === 404) {
@@ -71,6 +73,7 @@ export function useResources({
       // Process resources with additional metadata
       const processedResources = filtered.map((resource: any) => ({
         ...resource,
+        type: resource.type === 'youtube' ? 'video' : resource.type,
         videoId: resource.type === 'youtube' || resource.type === 'video'
           ? getYouTubeVideoId(resource.url)
           : null,
@@ -80,18 +83,24 @@ export function useResources({
         description: resource.description || undefined
       }));
 
+      if (signal?.aborted) return;
       setResources(processedResources);
       setTotalCount(filtered.length);
     } catch (err: any) {
+      if (err?.name === 'AbortError') return;
       console.error('Error fetching resources:', err);
       setError(err.message || 'An unexpected error occurred');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [questionId, domain, topicId, categoryId, subcategoryId]);
 
   useEffect(() => {
-    fetchResources();
+    const controller = new AbortController();
+    fetchResources(controller.signal);
+    return () => controller.abort();
   }, [fetchResources]);
 
   return {

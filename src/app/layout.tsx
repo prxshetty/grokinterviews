@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import ClientProviders from '@/components/client-providers';
 import { cn } from '@/lib/utils';
 import { PPEditorialUltralight } from '@/fonts/pp-editorial';
+import { JetBrainsMono } from '@/fonts/jetbrains-mono';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -95,7 +96,8 @@ export default function RootLayout({
       </head>
       <body className={cn(
         'min-h-screen bg-background font-sans antialiased',
-        PPEditorialUltralight.variable
+        PPEditorialUltralight.variable,
+        JetBrainsMono.variable
       )}>
         <ClientProviders>
           {children}

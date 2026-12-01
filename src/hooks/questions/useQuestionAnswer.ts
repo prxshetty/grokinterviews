@@ -37,6 +37,7 @@ export function useQuestionAnswer({
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const generationAttemptedRef = useRef<boolean>(false);
+  const lastQuestionIdRef = useRef<number>(questionId);
 
   // Use the domain and predefinedAnswer parameters to avoid unused variable warnings
   useEffect(() => {
@@ -55,15 +56,15 @@ export function useQuestionAnswer({
   const generateAnswer = useCallback(async () => {
     // Prevent duplicate calls
     if (isGenerating || generatedAnswer || generationAttemptedRef.current) return;
+    generationAttemptedRef.current = true;
 
     const aiConfig = getAIConfig();
     if (!aiConfig) {
       setError('Please configure your AI provider and API key in Settings');
-      toast.error('AI not configured. Go to Account > AI Settings to set up your API key.');
+      toast.error('AI not configured. Go to Settings to add your API key.');
       return;
     }
 
-    generationAttemptedRef.current = true;
     setIsGenerating(true);
     setError(null);
 
@@ -94,7 +95,7 @@ export function useQuestionAnswer({
 
         if (errorData.requires_ai_config) {
           setError('Please configure your AI provider and API key in Settings');
-          toast.error('AI not configured. Go to Account > AI Settings.');
+          toast.error('AI not configured. Go to Settings.');
         } else if (errorData.type === 'auth_error') {
           setError('Invalid API key. Please check your API key in Settings.');
           toast.error('Invalid API key. Please update it in Settings.');
@@ -182,8 +183,11 @@ export function useQuestionAnswer({
     }
   }, [isOpen, isViewed, hasPredefinedAnswer, generatedAnswer, isGenerating, error, generateAnswer]);
 
-  // Reset generation state when question changes
+  // Reset generation state only on a real question change. StrictMode replays
+  // mount effects, so comparing the id avoids clearing a fresh config error.
   useEffect(() => {
+    if (lastQuestionIdRef.current === questionId) return;
+    lastQuestionIdRef.current = questionId;
     setGeneratedAnswer(null);
     setError(null);
     setIsGenerating(false);

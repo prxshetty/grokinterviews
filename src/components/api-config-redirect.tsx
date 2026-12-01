@@ -9,6 +9,7 @@ const EXCLUDED_PATHS = [
     '/privacy',
     '/terms',
     '/about',
+    '/topics',
 ];
 
 export function APIConfigRedirect() {

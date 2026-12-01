@@ -44,12 +44,13 @@ const Toaster = ({ theme: themeFromProps, ...otherProps }: ToasterProps) => {
       className="toaster group"
       toastOptions={{
         classNames: {
-          toast: "sonner-solid-toast group toast group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground",
+          toast: "sonner-solid-toast group toast",
+          title: "group-[.toast]:font-mono group-[.toast]:font-semibold group-[.toast]:text-paper-ink",
+          description: "group-[.toast]:font-sans group-[.toast]:text-paper-muted",
           actionButton:
-            "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
+            "group-[.toast]:rounded-control group-[.toast]:border group-[.toast]:border-paper-line group-[.toast]:bg-paper-accent group-[.toast]:text-paper-accent-ink",
           cancelButton:
-            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
+            "group-[.toast]:rounded-control group-[.toast]:border group-[.toast]:border-paper-line group-[.toast]:bg-paper-panel group-[.toast]:text-paper-muted",
         },
       }}
       gap={12}

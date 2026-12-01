@@ -68,6 +68,21 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        paper: {
+          DEFAULT: 'var(--paper-canvas)',
+          sheet: 'var(--paper-sheet)',
+          panel: 'var(--paper-panel)',
+          line: 'var(--paper-line)',
+          'line-strong': 'var(--paper-line-strong)',
+          ink: 'var(--paper-ink)',
+          muted: 'var(--paper-muted)',
+          accent: 'var(--paper-accent)',
+          'accent-strong': 'var(--paper-accent-strong)',
+          'accent-ink': 'var(--paper-accent-ink)',
+          callout: 'var(--paper-callout)',
+          'callout-ink': 'var(--paper-callout-ink)',
+          danger: 'var(--paper-danger)',
+        },
         // Chart colors for data visualization
         chart: {
           1: 'hsl(var(--chart-1))',
@@ -81,10 +96,12 @@ module.exports = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        paper: '14px',
+        control: '9px',
       },
       fontFamily: {
         sans: ['Satoshi', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        mono: ['Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
+        mono: ['var(--font-jetbrains-mono)', 'JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
         editorial: ['var(--font-pp-editorial)', 'Playfair Display', 'Georgia', 'serif'],
       },
       fontWeight: {
@@ -105,6 +122,9 @@ module.exports = {
       },
       boxShadow: {
         'card': '0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1)',
+        'paper-panel': 'var(--paper-shadow-panel)',
+        'paper-pop': 'var(--paper-shadow-pop)',
+        'paper-control': 'var(--paper-shadow-control)',
       },
       animation: {
         "background-gradient":
