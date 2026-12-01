@@ -2,13 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Resource, UseResourcesProps, UseResourcesReturn } from '@/types';
 import { getWebsiteFavicon, getYouTubeVideoId } from '@/types/resources.types';
 
-export function useResources({
-  questionId,
-  domain,
-  topicId,
-  categoryId,
-  subcategoryId
-}: UseResourcesProps): UseResourcesReturn {
+export function useResources({ questionId }: UseResourcesProps): UseResourcesReturn {
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +20,8 @@ export function useResources({
     try {
       setLoading(true);
       setError(null);
+      setResources([]);
+      setTotalCount(0);
 
       const r2Url = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
 
@@ -52,26 +48,11 @@ export function useResources({
 
       const allResources: Resource[] = await response.json();
 
-      // Client-side Filtering
-      let filtered = allResources;
-
-      if (subcategoryId) {
-        filtered = filtered.filter(r => r.subcategory_id === subcategoryId);
-      } else if (categoryId) {
-        filtered = filtered.filter(r => r.category_id === categoryId);
-      } else if (topicId) {
-        filtered = filtered.filter(r => r.topic_id === topicId);
-      }
-
-      if (domain) {
-        filtered = filtered.filter(r => r.domain === domain);
-      }
-
       // Sort by relevance score (descending)
-      filtered.sort((a: any, b: any) => (b.relevance_score || 0) - (a.relevance_score || 0));
+      allResources.sort((a: any, b: any) => (b.relevance_score || 0) - (a.relevance_score || 0));
 
       // Process resources with additional metadata
-      const processedResources = filtered.map((resource: any) => ({
+      const processedResources = allResources.map((resource: any) => ({
         ...resource,
         type: resource.type === 'youtube' ? 'video' : resource.type,
         videoId: resource.type === 'youtube' || resource.type === 'video'
@@ -85,7 +66,7 @@ export function useResources({
 
       if (signal?.aborted) return;
       setResources(processedResources);
-      setTotalCount(filtered.length);
+      setTotalCount(processedResources.length);
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
       console.error('Error fetching resources:', err);
@@ -95,7 +76,7 @@ export function useResources({
         setLoading(false);
       }
     }
-  }, [questionId, domain, topicId, categoryId, subcategoryId]);
+  }, [questionId]);
 
   useEffect(() => {
     const controller = new AbortController();

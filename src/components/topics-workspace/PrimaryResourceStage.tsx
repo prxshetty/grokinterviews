@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import {
   AlertCircle,
@@ -17,36 +17,67 @@ import {
   getYouTubeVideoId,
   type Resource,
 } from '@/types/resources.types';
-import { PdfViewer } from '@/components/ui/PdfViewer';
-import type { ResourceTab } from './useQuestionResourceSelection';
+import { pdfMetadataService } from '@/services/PdfMetadataService';
+
+function looksLikeDirectPdf(url: string | null): boolean {
+  if (!url) return false;
+  return /\.pdf($|[?#])/i.test(url) || /arxiv\.org\/pdf\//i.test(url);
+}
 
 interface PrimaryResourceStageProps {
-  resources: Resource[];
-  tabs: ResourceTab[];
-  activeType: string | null;
   primaryResource: Resource | null;
   loading: boolean;
   error: string | null;
-  onSelectType: (type: string) => void;
+  emptyTitle?: string | undefined;
+  emptyDescription?: string | undefined;
   onRetry: () => void;
 }
 
 export default function PrimaryResourceStage({
-  resources,
-  tabs,
-  activeType,
   primaryResource,
   loading,
   error,
-  onSelectType,
+  emptyTitle,
+  emptyDescription,
   onRetry,
 }: PrimaryResourceStageProps) {
-  const [pdfOpen, setPdfOpen] = useState(false);
-
-  const activeTab = tabs.find((tab) => tab.type === activeType) ?? null;
+  const resourceId = primaryResource?.id ?? null;
+  const resourceUrl = primaryResource?.url ?? null;
+  const directPdfUrl = primaryResource?.directPdfUrl ?? null;
   const type = primaryResource?.type ?? null;
   const typeInfo = type ? TYPE_DISPLAY_INFO[type] : null;
   const TypeIcon = typeInfo?.Icon ?? ExternalLink;
+  const isPdf =
+    type === 'pdf' ||
+    type === 'paper' ||
+    (resourceUrl ? /\.pdf($|[?#])/i.test(resourceUrl) : false);
+
+  const [resolvedPdfUrl, setResolvedPdfUrl] = useState<string | null>(null);
+  const [resolvingPdf, setResolvingPdf] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setResolvedPdfUrl(directPdfUrl);
+    setResolvingPdf(false);
+
+    if (!isPdf || !resourceUrl || directPdfUrl) return;
+
+    setResolvingPdf(true);
+    pdfMetadataService
+      .extractMetadata(resourceUrl)
+      .then((metadata) => {
+        if (!cancelled && metadata?.directPdfUrl) {
+          setResolvedPdfUrl(metadata.directPdfUrl);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setResolvingPdf(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isPdf, resourceId, resourceUrl, directPdfUrl]);
 
   const videoId = useMemo(() => {
     if (!primaryResource) return null;
@@ -62,48 +93,23 @@ export default function PrimaryResourceStage({
 
   const previewImage = useMemo(() => {
     if (!primaryResource) return null;
-    if (primaryResource.previewUrl) return primaryResource.previewUrl;
-    return null;
+    return primaryResource.previewUrl ?? null;
   }, [primaryResource]);
 
-  return (
-    <section className="flex flex-col gap-3" aria-label="Primary resource">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="paper-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          {tabs.map((tab) => {
-            const Icon = tab.Icon;
-            const active = tab.type === activeType;
-            return (
-              <button
-                key={tab.type}
-                type="button"
-                onClick={() => onSelectType(tab.type)}
-                aria-pressed={active}
-                className={cn(
-                  'flex flex-shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] transition-colors active:scale-[0.98]',
-                  active
-                    ? 'border-transparent bg-paper-accent text-paper-accent-ink'
-                    : 'border-paper-line bg-paper-panel text-paper-muted hover:border-paper-line-strong hover:text-paper-ink'
-                )}
-              >
-                {Icon ? <Icon className="h-3 w-3" aria-hidden="true" /> : null}
-                {tab.title}
-                <span className="rounded-full border border-paper-line px-1.5 py-0.5 text-[8px]">
-                  {tab.resources.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        {activeTab && (
-          <span className="flex-shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-paper-muted">
-            {resources.length} resources
-          </span>
-        )}
-      </div>
+  const inlinePdfUrl = isPdf && looksLikeDirectPdf(resolvedPdfUrl) ? resolvedPdfUrl : null;
+  const showPdf = Boolean(inlinePdfUrl);
 
-      <div className="overflow-hidden rounded-[12px] border border-paper-line bg-paper-panel">
-        <div className={cn('paper-grid relative flex items-center justify-center bg-paper-panel', primaryResource ? 'min-h-[220px] sm:min-h-[320px] lg:min-h-[360px]' : 'min-h-[180px] sm:min-h-[220px]')}>
+  return (
+    <section className="flex flex-1 flex-col gap-3" aria-label="Primary resource">
+      <div className="flex flex-1 flex-col overflow-hidden rounded-[12px] border border-paper-line bg-paper-panel">
+        <div
+          className={cn(
+            'paper-grid relative flex flex-1 items-center justify-center bg-paper-panel',
+            primaryResource
+              ? 'min-h-[220px] sm:min-h-[320px] lg:min-h-[360px]'
+              : 'min-h-[180px] sm:min-h-[220px]'
+          )}
+        >
           {loading ? (
             <div className="flex flex-col items-center gap-3 text-paper-muted">
               <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
@@ -147,6 +153,19 @@ export default function PrimaryResourceStage({
                 unoptimized
               />
             </div>
+          ) : primaryResource && isPdf && resolvingPdf && !inlinePdfUrl ? (
+            <div className="flex flex-col items-center gap-3 text-paper-muted">
+              <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.08em]">
+                Preparing PDF preview
+              </span>
+            </div>
+          ) : primaryResource && showPdf && inlinePdfUrl ? (
+            <iframe
+              src={inlinePdfUrl}
+              title={primaryResource.title ?? 'PDF document'}
+              className="h-full min-h-[320px] w-full border-0 bg-white"
+            />
           ) : primaryResource && type === 'website' ? (
             <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
               <span className="flex h-24 w-24 items-center justify-center rounded-paper border border-paper-line bg-paper-sheet shadow-paper-control">
@@ -177,11 +196,11 @@ export default function PrimaryResourceStage({
                 <FileText className="h-6 w-6" aria-hidden="true" />
               </span>
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em]">
-                No resource yet
+                {emptyTitle ?? 'No resource yet'}
               </span>
               <span className="max-w-sm text-center font-sans text-sm text-paper-muted">
-                This question does not have a previewable resource. Read the answer
-                in the panel beside the question.
+                {emptyDescription ??
+                  'This question does not have a previewable resource.'}
               </span>
             </div>
           )}
@@ -210,18 +229,8 @@ export default function PrimaryResourceStage({
               ) : null}
             </div>
 
-            <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
-              {primaryResource.type === 'pdf' && (
-                <button
-                  type="button"
-                  onClick={() => setPdfOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-control border border-paper-line bg-paper-panel px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong active:scale-[0.98]"
-                >
-                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                  Open PDF
-                </button>
-              )}
-              {primaryResource.url && (
+            {!showPdf && primaryResource.url && (
+              <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
                 <a
                   href={primaryResource.url}
                   target="_blank"
@@ -231,19 +240,11 @@ export default function PrimaryResourceStage({
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   Open resource
                 </a>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </div>
-
-      {primaryResource && (
-        <PdfViewer
-          resource={primaryResource}
-          isOpen={pdfOpen}
-          onClose={() => setPdfOpen(false)}
-        />
-      )}
     </section>
   );
 }

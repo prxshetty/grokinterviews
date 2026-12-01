@@ -144,7 +144,7 @@ export function useWorkspace(domain: string): WorkspaceState {
   const activeSectionId = useMemo(() => {
     if (sections.length === 0) return null;
     const requested = searchParams.get('category');
-    if (!requested) return sections[0]?.id ?? null;
+    if (!requested) return null;
 
     const exact = sections.find((section) => section.id === requested);
     if (exact) return exact.id;
@@ -153,7 +153,7 @@ export function useWorkspace(domain: string): WorkspaceState {
     const slugMatch = sections.find(
       (section) => slugifySection(section.label) === requestedSlug
     );
-    return slugMatch?.id ?? sections[0]?.id ?? null;
+    return slugMatch?.id ?? null;
   }, [searchParams, sections]);
 
   const activeSection = useMemo(

@@ -851,6 +851,34 @@ button {
   border-radius: 999px;
 }
 
+.auto-hide-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+  transition: background-color 150ms ease;
+}
+
+.auto-hide-scrollbar.is-scrolling {
+  scrollbar-color: var(--paper-line-strong) transparent;
+}
+
+.auto-hide-scrollbar.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--paper-line-strong);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .topics-surface *,
   .topics-surface *::before,

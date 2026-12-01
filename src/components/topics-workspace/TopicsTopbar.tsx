@@ -3,20 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { useSpacemanTheme } from '@space-man/react-theme-animation';
-import {
-  Bookmark,
-  Github,
-  Menu,
-  Moon,
-  Search,
-  Settings,
-  Sun,
-  X,
-} from 'lucide-react';
+import { Bookmark, Github, Menu, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/ui/Logo';
 import { MAIN_NAV_ITEMS } from '@/config';
+import SettingsMenu from './SettingsMenu';
 import { useTopicsShell } from './TopicsShell';
 
 function isActivePath(pathname: string | null, href: string) {
@@ -41,29 +32,14 @@ function XLogo({ className }: { className?: string }) {
 export default function TopicsTopbar() {
   const pathname = usePathname();
   const { filterQuery, setFilterQuery, setNavOpen } = useTopicsShell();
-  const { switchThemeFromElement } = useSpacemanTheme();
   const desktopSearchRef = useRef<HTMLInputElement>(null);
   const mobileSearchRef = useRef<HTMLInputElement>(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
 
   const isWorkspace = Boolean(
     pathname === '/topics' || pathname?.startsWith('/topics/')
   );
   const searchPlaceholder = 'Search sections & topics...';
-
-  useEffect(() => {
-    const updateTheme = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    updateTheme();
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (mobileSearchOpen) {
@@ -187,28 +163,7 @@ export default function TopicsTopbar() {
             <Bookmark className="h-4 w-4" aria-hidden="true" />
           </Link>
 
-          <Link
-            href="/settings"
-            className="hidden h-9 w-9 items-center justify-center rounded-control border border-paper-line bg-paper-panel text-paper-muted transition-colors hover:text-paper-ink active:scale-[0.97] sm:flex"
-            aria-label="Settings"
-          >
-            <Settings className="h-4 w-4" aria-hidden="true" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={(event) =>
-              switchThemeFromElement(isDark ? 'light' : 'dark', event.currentTarget)
-            }
-            className="flex h-9 w-9 items-center justify-center rounded-control border border-paper-line bg-paper-panel text-paper-muted transition-colors hover:text-paper-ink active:scale-[0.97]"
-            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-          >
-            {isDark ? (
-              <Sun className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+          <SettingsMenu />
 
           <Link
             href="https://github.com/prxshetty/grokinterviews"

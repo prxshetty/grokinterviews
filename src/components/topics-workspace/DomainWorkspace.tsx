@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useResources } from '@/hooks/data/useResources';
-import { getDomainLabel } from '@/config/domain.constants';
 import styles from './topics-workspace.module.css';
 import WorkspaceSidebar from './WorkspaceSidebar';
 import WorkspaceMain from './WorkspaceMain';
@@ -16,36 +15,14 @@ interface DomainWorkspaceProps {
 
 export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
   const workspace = useWorkspace(domain);
-  const [railMode, setRailMode] = useState<'answer' | 'list'>('list');
-  const selectedQuestionId = workspace.selectedQuestion?.id ?? null;
   const questionId = workspace.selectedQuestion?.id ?? null;
 
-  const resources = useResources({
-    questionId,
-    domain,
-    topicId: workspace.selectedQuestionTopicId,
-    categoryId: workspace.selectedCategoryId,
-  });
+  const resources = useResources({ questionId });
 
   const resourceSelection = useQuestionResourceSelection(
     resources.resources,
     questionId
   );
-
-  const domainLabel = workspace.domainOption?.label ?? getDomainLabel(domain);
-
-  useEffect(() => {
-    setRailMode(selectedQuestionId ? 'answer' : 'list');
-  }, [selectedQuestionId]);
-
-  const showAnswer = () => {
-    setRailMode('answer');
-    window.setTimeout(() => {
-      document
-        .getElementById('answer-panel')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
-  };
 
   useEffect(() => {
     const shell = document.querySelector('.topics-surface');
@@ -77,10 +54,8 @@ export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
       <div className={styles.main}>
         <WorkspaceMain
           workspace={workspace}
-          domainLabel={domainLabel}
           resources={resources}
           resourceSelection={resourceSelection}
-          onReadAnswer={showAnswer}
         />
       </div>
 
@@ -88,8 +63,6 @@ export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
         workspace={workspace}
         resources={resources}
         resourceSelection={resourceSelection}
-        mode={railMode}
-        onModeChange={setRailMode}
       />
     </div>
   );

@@ -57,10 +57,6 @@ export interface UseQuestionViewReturn {
 // Resources Hook Types
 export interface UseResourcesProps {
   questionId: number | null;
-  domain?: string | null;
-  topicId?: number | null;
-  categoryId?: number | null;
-  subcategoryId?: number | null;
 }
 
 export interface UseResourcesReturn {

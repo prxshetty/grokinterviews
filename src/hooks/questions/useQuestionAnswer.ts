@@ -12,6 +12,7 @@ interface UseQuestionAnswerProps {
   isViewed: boolean;
   hasPredefinedAnswer: boolean;
   predefinedAnswer: string | undefined | null;
+  canGenerate?: boolean;
 }
 
 interface UseQuestionAnswerReturn {
@@ -30,7 +31,8 @@ export function useQuestionAnswer({
   isOpen,
   isViewed,
   hasPredefinedAnswer,
-  predefinedAnswer
+  predefinedAnswer,
+  canGenerate = true
 }: UseQuestionAnswerProps): UseQuestionAnswerReturn {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedAnswer, setGeneratedAnswer] = useState<string | null>(null);
@@ -178,10 +180,10 @@ export function useQuestionAnswer({
 
   // Auto-generate answer when conditions are met
   useEffect(() => {
-    if (isOpen && isViewed && !hasPredefinedAnswer && !generatedAnswer && !isGenerating && !error) {
+    if (canGenerate && isOpen && isViewed && !hasPredefinedAnswer && !generatedAnswer && !isGenerating && !error) {
       generateAnswer();
     }
-  }, [isOpen, isViewed, hasPredefinedAnswer, generatedAnswer, isGenerating, error, generateAnswer]);
+  }, [canGenerate, isOpen, isViewed, hasPredefinedAnswer, generatedAnswer, isGenerating, error, generateAnswer]);
 
   // Reset generation state only on a real question change. StrictMode replays
   // mount effects, so comparing the id avoids clearing a fresh config error.

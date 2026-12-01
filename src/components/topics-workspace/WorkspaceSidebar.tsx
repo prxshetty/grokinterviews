@@ -2,14 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import {
-  ChevronRight,
-  Folder,
-  FolderOpen,
-  Loader2,
-  RotateCw,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronRight, Loader2, RotateCw } from 'lucide-react';
 import { DOMAIN_OPTIONS } from '@/config/domain.constants';
 import { MAIN_NAV_TOPICS } from '@/config/navigation.constants';
 import {
@@ -37,6 +31,10 @@ interface SidebarTreeProps {
   onSelectTopic: (topicId: string) => void;
   retrySections: () => void;
   retryTopics: () => void;
+  isCurrentDomainCollapsed: boolean;
+  onToggleCurrentDomain: () => void;
+  isActiveSectionCollapsed: boolean;
+  onToggleActiveSection: () => void;
   onNavigate?: (() => void) | undefined;
   className?: string | undefined;
 }
@@ -61,6 +59,18 @@ function DomainGlyph({ domainId }: { domainId: string }) {
   );
 }
 
+function TreeChevron({ expanded }: { expanded: boolean }) {
+  return (
+    <ChevronRight
+      className={cn(
+        'h-3.5 w-3.5 flex-shrink-0 text-paper-muted transition-transform',
+        expanded && 'rotate-90'
+      )}
+      aria-hidden="true"
+    />
+  );
+}
+
 export function SidebarTree({
   domain,
   sections,
@@ -75,6 +85,10 @@ export function SidebarTree({
   onSelectTopic,
   retrySections,
   retryTopics,
+  isCurrentDomainCollapsed,
+  onToggleCurrentDomain,
+  isActiveSectionCollapsed,
+  onToggleActiveSection,
   onNavigate,
   className,
 }: SidebarTreeProps) {
@@ -113,48 +127,52 @@ export function SidebarTree({
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      <div className="flex items-center justify-between px-1 pt-2">
-        <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-paper-muted">
-            Course
-          </p>
-          <p className="mt-1 font-mono text-xs font-semibold text-paper-ink">
-            {DOMAIN_OPTIONS.length} domains
-            <span className="ml-2 font-normal text-paper-muted">
-              {sections.length > 0 ? `${sections.length} sections` : ''}
-            </span>
-          </p>
-        </div>
+      <div className="px-1 pt-2">
+        <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
+          Course
+        </p>
       </div>
 
       <nav className="flex flex-col gap-0.5" aria-label="Domains, sections, and topics">
         {filteredDomains.map((item) => {
           const isCurrent = item.id === domain;
+          const expanded = isCurrent && !isCurrentDomainCollapsed;
+          const rowClass = cn(
+            'flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left font-mono text-xs font-semibold transition-colors',
+            isCurrent
+              ? 'text-paper-ink'
+              : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
+          );
+          const rowContent = (
+            <>
+              <DomainGlyph domainId={item.id} />
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              <TreeChevron expanded={expanded} />
+            </>
+          );
+
           return (
             <div key={item.id}>
-              <Link
-                href={`/topics/${item.id}`}
-                {...(onNavigate ? { onClick: onNavigate } : {})}
-                aria-current={isCurrent ? 'page' : undefined}
-                className={cn(
-                  'flex items-center gap-2 rounded-control px-2 py-1.5 font-mono text-xs font-semibold transition-colors',
-                  isCurrent
-                    ? 'text-paper-ink'
-                    : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
-                )}
-              >
-                <DomainGlyph domainId={item.id} />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                <ChevronRight
-                  className={cn(
-                    'h-3.5 w-3.5 flex-shrink-0 transition-transform',
-                    isCurrent && 'rotate-90'
-                  )}
-                  aria-hidden="true"
-                />
-              </Link>
+              {isCurrent ? (
+                <button
+                  type="button"
+                  onClick={onToggleCurrentDomain}
+                  aria-expanded={!isCurrentDomainCollapsed}
+                  className={rowClass}
+                >
+                  {rowContent}
+                </button>
+              ) : (
+                <Link
+                  href={`/topics/${item.id}`}
+                  {...(onNavigate ? { onClick: onNavigate } : {})}
+                  className={rowClass}
+                >
+                  {rowContent}
+                </Link>
+              )}
 
-              {isCurrent && (
+              {isCurrent && !isCurrentDomainCollapsed && (
                 <div className="ml-3 border-l border-paper-line pl-2">
                   {sectionsLoading && sections.length === 0 && (
                     <div className="flex items-center gap-2 px-2 py-3 font-mono text-[10px] text-paper-muted">
@@ -187,12 +205,17 @@ export function SidebarTree({
 
                   {filteredSections.map((section, index) => {
                     const isActive = section.id === activeSectionId;
+                    const expanded = isActive && !isActiveSectionCollapsed;
                     return (
                       <div key={section.id}>
                         <button
                           type="button"
-                          onClick={() => onSelectSection(section.id)}
-                          aria-expanded={isActive}
+                          onClick={() =>
+                            isActive
+                              ? onToggleActiveSection()
+                              : onSelectSection(section.id)
+                          }
+                          aria-expanded={expanded}
                           className={cn(
                             'group flex w-full items-center gap-1.5 rounded-[6px] px-2 py-1.5 text-left font-mono text-[11px] font-medium transition-colors',
                             isActive
@@ -200,11 +223,7 @@ export function SidebarTree({
                               : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
                           )}
                         >
-                          {isActive ? (
-                            <FolderOpen className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-                          ) : (
-                            <Folder className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-                          )}
+                          <TreeChevron expanded={expanded} />
                           <span className="w-4 flex-shrink-0 text-[9px] text-paper-muted">
                             {String(index + 1).padStart(2, '0')}
                           </span>
@@ -233,7 +252,7 @@ export function SidebarTree({
                           </div>
                         )}
 
-                        {isActive && showTopics && (
+                        {expanded && showTopics && (
                           <ul className="mb-1 ml-4 mt-0.5 space-y-0.5 border-l border-paper-line pl-2">
                             {filteredTopics.map((topic, topicIndex) => {
                               const isCurrentTopic = topic.id === activeTopicId;
@@ -305,7 +324,25 @@ export default function WorkspaceSidebar({
   ...props
 }: WorkspaceSidebarProps) {
   const pathname = usePathname();
-  const { navOpen, setNavOpen } = useTopicsShell();
+  const { filterQuery, navOpen, setNavOpen } = useTopicsShell();
+  const [isCurrentDomainCollapsed, setCurrentDomainCollapsed] = useState(false);
+  const [isActiveSectionCollapsed, setActiveSectionCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (filterQuery.trim()) setCurrentDomainCollapsed(false);
+  }, [filterQuery]);
+
+  useEffect(() => {
+    setActiveSectionCollapsed(false);
+  }, [props.activeSectionId]);
+
+  const toggleCurrentDomain = useCallback(() => {
+    setCurrentDomainCollapsed((collapsed) => !collapsed);
+  }, []);
+
+  const toggleActiveSection = useCallback(() => {
+    setActiveSectionCollapsed((collapsed) => !collapsed);
+  }, []);
 
   const closeNav = useCallback(() => {
     setNavOpen(false);
@@ -323,8 +360,14 @@ export default function WorkspaceSidebar({
 
   return (
     <>
-      <aside className={className} aria-label="Course navigation">
-        <SidebarTree {...props} />
+      <aside className={cn(className, 'auto-hide-scrollbar')} aria-label="Course navigation">
+        <SidebarTree
+          {...props}
+          isCurrentDomainCollapsed={isCurrentDomainCollapsed}
+          onToggleCurrentDomain={toggleCurrentDomain}
+          isActiveSectionCollapsed={isActiveSectionCollapsed}
+          onToggleActiveSection={toggleActiveSection}
+        />
       </aside>
 
       <Sheet open={navOpen} onOpenChange={(open) => (open ? setNavOpen(true) : closeNav())}>
@@ -338,8 +381,15 @@ export default function WorkspaceSidebar({
               Browse domains, sections, and topics.
             </SheetDescription>
           </SheetHeader>
-          <div className="paper-scroll h-full overflow-y-auto px-3 pb-4 pt-10">
-            <SidebarTree {...props} onNavigate={closeNav} />
+          <div className="paper-scroll auto-hide-scrollbar h-full overflow-y-auto px-3 pb-4 pt-10">
+            <SidebarTree
+              {...props}
+              onNavigate={closeNav}
+              isCurrentDomainCollapsed={isCurrentDomainCollapsed}
+              onToggleCurrentDomain={toggleCurrentDomain}
+              isActiveSectionCollapsed={isActiveSectionCollapsed}
+              onToggleActiveSection={toggleActiveSection}
+            />
           </div>
         </SheetContent>
       </Sheet>
