@@ -156,7 +156,7 @@ export function AnswerDisplay({
   const shouldShowProgress = isHydrated && !isCompleted && scrollProgress >= 0 && scrollProgress < 90;
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-full overflow-y-auto" style={{ scrollbarGutter: 'stable' }}>
       {error ? (
         <div className="flex h-full flex-col items-center justify-center p-6 text-center">
           <AlertCircle className="h-10 w-10 text-paper-danger mb-4" />

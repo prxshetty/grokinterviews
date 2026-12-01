@@ -3,9 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Loader2, RotateCw } from 'lucide-react';
+import { Folder, FolderOpen, Loader2, RotateCw } from 'lucide-react';
 import { DOMAIN_OPTIONS } from '@/config/domain.constants';
-import { MAIN_NAV_TOPICS } from '@/config/navigation.constants';
 import {
   Sheet,
   SheetContent,
@@ -39,33 +38,17 @@ interface SidebarTreeProps {
   className?: string | undefined;
 }
 
-function DomainGlyph({ domainId }: { domainId: string }) {
+function DomainFolder({ domainId, expanded }: { domainId: string; expanded: boolean }) {
   const domain = DOMAIN_OPTIONS.find((item) => item.id === domainId);
-  const navTopic = MAIN_NAV_TOPICS.find((item) => item.id === domainId);
   if (!domain) return null;
 
-  return (
-    <span
-      className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[4px] border font-mono text-[8px] font-bold"
-      style={{
-        borderColor: domain.progressColor,
-        color: domain.progressColor,
-        backgroundColor: `${domain.progressColor}1A`,
-      }}
-      aria-hidden="true"
-    >
-      {navTopic?.abbreviation ?? domain.id.slice(0, 2).toUpperCase()}
-    </span>
-  );
-}
+  const Icon = expanded ? FolderOpen : Folder;
 
-function TreeChevron({ expanded }: { expanded: boolean }) {
   return (
-    <ChevronRight
-      className={cn(
-        'h-3.5 w-3.5 flex-shrink-0 text-paper-muted transition-transform',
-        expanded && 'rotate-90'
-      )}
+    <Icon
+      className="h-4 w-4 flex-shrink-0"
+      style={{ color: domain.progressColor }}
+      fill={`${domain.progressColor}33`}
       aria-hidden="true"
     />
   );
@@ -145,9 +128,8 @@ export function SidebarTree({
           );
           const rowContent = (
             <>
-              <DomainGlyph domainId={item.id} />
+              <DomainFolder domainId={item.id} expanded={expanded} />
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              <TreeChevron expanded={expanded} />
             </>
           );
 
@@ -206,6 +188,7 @@ export function SidebarTree({
                   {filteredSections.map((section, index) => {
                     const isActive = section.id === activeSectionId;
                     const expanded = isActive && !isActiveSectionCollapsed;
+                    const SectionIcon = expanded ? FolderOpen : Folder;
                     return (
                       <div key={section.id}>
                         <button
@@ -223,7 +206,13 @@ export function SidebarTree({
                               : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
                           )}
                         >
-                          <TreeChevron expanded={expanded} />
+                          <SectionIcon
+                            className={cn(
+                              'h-3.5 w-3.5 flex-shrink-0',
+                              isActive ? 'text-paper-ink' : 'text-paper-muted'
+                            )}
+                            aria-hidden="true"
+                          />
                           <span className="w-4 flex-shrink-0 text-[9px] text-paper-muted">
                             {String(index + 1).padStart(2, '0')}
                           </span>

@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   Check,
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  ListFilter,
   Loader2,
   RotateCw,
   SkipBack,
@@ -15,6 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TYPE_DISPLAY_INFO, type Resource } from '@/types/resources.types';
+import FilterMenu from './FilterMenu';
 import type { ResourceTab } from './useQuestionResourceSelection';
 
 interface ResourcePickerProps {
@@ -51,31 +50,6 @@ export default function ResourcePicker({
     ? TYPE_DISPLAY_INFO[primaryResource.type]
     : null;
   const TypeIcon = typeInfo?.Icon ?? ExternalLink;
-
-  const [filterOpen, setFilterOpen] = useState(false);
-  const filterRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!expanded) setFilterOpen(false);
-  }, [expanded]);
-
-  useEffect(() => {
-    if (!filterOpen) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!filterRef.current?.contains(event.target as Node)) setFilterOpen(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setFilterOpen(false);
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [filterOpen]);
 
   const title = primaryResource?.title
     ? primaryResource.title
@@ -141,7 +115,12 @@ export default function ResourcePicker({
                           : 'border-paper-line bg-paper-sheet text-paper-ink hover:border-paper-line-strong'
                       )}
                     >
-                      <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[4px] border border-paper-line">
+                      <span
+                        className={cn(
+                          'mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[4px] border',
+                          active ? 'border-transparent' : 'border-paper-line'
+                        )}
+                      >
                         {active ? (
                           <Check className="h-3 w-3" aria-hidden="true" />
                         ) : Icon ? (
@@ -219,67 +198,19 @@ export default function ResourcePicker({
         </button>
 
         {expanded && tabs.length > 0 && (
-          <div ref={filterRef} className="relative flex-shrink-0">
-            <button
-              type="button"
-              onClick={() => setFilterOpen((value) => !value)}
-              aria-haspopup="menu"
-              aria-expanded={filterOpen}
-              aria-label="Filter resources by type"
-              title="Filter resources by type"
-              className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-control border transition-colors active:scale-[0.98]',
-                filterOpen
-                  ? 'border-transparent bg-paper-accent text-paper-accent-ink'
-                  : 'border-paper-line text-paper-muted hover:border-paper-line-strong hover:text-paper-ink'
-              )}
-            >
-              <ListFilter className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-
-            {filterOpen && (
-              <div
-                role="menu"
-                aria-label="Resource types"
-                className="absolute bottom-full right-0 z-30 mb-1 w-48 rounded-paper border border-paper-line bg-paper-panel p-1 shadow-paper-pop"
-              >
-                {tabs.map((tab) => {
-                  const selected = tab.type === activeTab?.type;
-                  return (
-                    <button
-                      key={tab.type}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={selected}
-                      onClick={() => {
-                        onSelectType(tab.type);
-                        setFilterOpen(false);
-                      }}
-                      className={cn(
-                        'flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left font-mono text-[9px] font-semibold uppercase tracking-[0.06em] transition-colors',
-                        selected
-                          ? 'bg-paper-accent text-paper-accent-ink'
-                          : 'text-paper-muted hover:bg-paper-sheet hover:text-paper-ink'
-                      )}
-                    >
-                      <span className="flex w-3 flex-shrink-0 items-center justify-center">
-                        {selected ? <Check className="h-3 w-3" aria-hidden="true" /> : null}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{tab.title}</span>
-                      <span
-                        className={cn(
-                          'text-[8px]',
-                          selected ? 'text-paper-accent-ink' : 'text-paper-muted'
-                        )}
-                      >
-                        {tab.resources.length}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <FilterMenu
+            label="Filter resources by type"
+            options={tabs.map((tab) => ({
+              value: tab.type,
+              label: tab.title,
+              count: tab.resources.length,
+            }))}
+            value={activeTab?.type ?? null}
+            onChange={(type) => {
+              if (type) onSelectType(type);
+            }}
+            indicateActive={false}
+          />
         )}
 
         <button

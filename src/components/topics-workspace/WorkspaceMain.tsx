@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
-import { BookOpen, Loader2, RotateCw, SkipBack, SkipForward } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Loader2, RotateCw } from 'lucide-react';
 import type { UseResourcesReturn } from '@/types';
 import type { ResourceSelection } from './useQuestionResourceSelection';
 import type { WorkspaceState } from './useWorkspace';
@@ -31,7 +31,7 @@ function WorkspaceFrame({
         <div className="flex h-full flex-col gap-4">{children}</div>
       </div>
       {footer ? (
-        <div className="flex-shrink-0 border-t border-paper-line bg-paper-sheet px-4 pb-2 pt-2 sm:px-5">
+        <div className="flex-shrink-0 border-t border-paper-line bg-paper-panel px-4 pb-2 pt-2 sm:px-5">
           {footer}
         </div>
       ) : null}
@@ -41,7 +41,7 @@ function WorkspaceFrame({
 
 function MainLoading({ label }: { label: string }) {
   return (
-    <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-[12px] border border-paper-line bg-paper-panel p-8 text-paper-muted">
+    <div className="flex min-h-[320px] flex-1 flex-col items-center justify-center gap-3 rounded-[12px] border border-paper-line bg-paper-panel p-8 text-paper-muted">
       <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
       <p className="font-mono text-[10px] uppercase tracking-[0.08em]">{label}</p>
     </div>
@@ -58,7 +58,7 @@ function MainError({
   onRetry: () => void;
 }) {
   return (
-    <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[12px] border border-paper-line bg-paper-panel p-8 text-center">
+    <div className="flex min-h-[260px] flex-1 flex-col items-center justify-center rounded-[12px] border border-paper-line bg-paper-panel p-8 text-center">
       <p className="font-mono text-sm font-semibold text-paper-ink">{title}</p>
       <p className="mt-2 max-w-md font-sans text-sm leading-6 text-paper-muted">{message}</p>
       <button
@@ -83,7 +83,7 @@ function EmptyState({
   action?: { label: string; onClick: () => void };
 }) {
   return (
-    <div className="flex min-h-[220px] flex-col items-center justify-center rounded-[12px] border border-dashed border-paper-line bg-paper-panel p-8 text-center">
+    <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-[12px] border border-dashed border-paper-line bg-paper-panel p-8 text-center">
       <BookOpen className="h-6 w-6 text-paper-muted" aria-hidden="true" />
       <p className="mt-3 font-mono text-sm font-semibold text-paper-ink">{title}</p>
       <p className="mt-1 max-w-md font-sans text-sm leading-6 text-paper-muted">{message}</p>
@@ -182,7 +182,15 @@ export default function WorkspaceMain({
       );
     }
     if (workspace.topicLoading && !workspace.topicDetails) {
-      return <MainLoading label="Loading questions" />;
+      return (
+        <PrimaryResourceStage
+          primaryResource={null}
+          loading
+          error={null}
+          loadingLabel="Loading questions"
+          onRetry={resources.refetch}
+        />
+      );
     }
     if (workspace.topicError && !workspace.topicDetails) {
       return (
@@ -226,66 +234,86 @@ export default function WorkspaceMain({
     );
   })();
 
+  const showQuestionControls = Boolean(workspace.activeTopic);
+  const showQuestionsDropup =
+    Boolean(workspace.activeTopic) && workspace.allQuestions.length > 0;
+
   return (
     <WorkspaceFrame
       footer={
-        <section className="relative py-1" aria-label="Current question">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
-                {question
-                  ? `Question ${workspace.selectedIndex + 1} of ${workspace.questions.length}`
-                  : 'No question selected'}
-              </span>
-              <span className="h-1 w-1 rounded-full bg-paper-line-strong" aria-hidden="true" />
-              <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-paper-muted">
-                {question?.categories.name ??
-                  workspace.activeTopic?.label ??
-                  workspace.activeSection?.label ??
-                  'Question set'}
-              </span>
-              {question ? (
-                <>
-                  <span
-                    className="h-1 w-1 rounded-full bg-paper-line-strong"
-                    aria-hidden="true"
+        showQuestionControls ? (
+          <section className="relative py-1" aria-label="Current question">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
+                  {question
+                    ? `Question ${workspace.selectedIndex + 1} of ${workspace.questions.length}`
+                    : 'No question selected'}
+                </span>
+                <span className="h-1 w-1 rounded-full bg-paper-line-strong" aria-hidden="true" />
+                <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-paper-muted">
+                  {question?.categories.name ??
+                    workspace.activeTopic?.label ??
+                    workspace.activeSection?.label ??
+                    'Question set'}
+                </span>
+                {question ? (
+                  <>
+                    <span
+                      className="h-1 w-1 rounded-full bg-paper-line-strong"
+                      aria-hidden="true"
+                    />
+                    <DifficultyBadge difficulty={question.difficulty} />
+                  </>
+                ) : null}
+              </div>
+              <div className="flex items-center gap-1">
+                {showQuestionsDropup ? (
+                  <QuestionsDropup
+                    workspace={workspace}
+                    onSelect={(next) => moveQuestion(() => workspace.selectQuestion(next))}
                   />
-                  <DifficultyBadge difficulty={question.difficulty} />
-                </>
-              ) : null}
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => moveQuestion(workspace.previousQuestion)}
+                  disabled={!question || workspace.selectedIndex <= 0}
+                  aria-label="Previous question"
+                  className="flex h-8 items-center gap-1 rounded-control border border-paper-line bg-paper-panel px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Previous</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveQuestion(workspace.nextQuestion)}
+                  disabled={!question || workspace.selectedIndex >= workspace.questions.length - 1}
+                  aria-label="Next question"
+                  className="flex h-8 items-center gap-1 rounded-control border border-paper-line bg-paper-panel px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
+                >
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-1">
-              <QuestionsDropup
-                workspace={workspace}
-                onSelect={(next) => moveQuestion(() => workspace.selectQuestion(next))}
-              />
-              <button
-                type="button"
-                onClick={() => moveQuestion(workspace.previousQuestion)}
-                disabled={!question || workspace.selectedIndex <= 0}
-                aria-label="Previous question"
-                className="flex h-8 items-center gap-1 rounded-control border border-paper-line bg-paper-panel px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
-              >
-                <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Previous</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => moveQuestion(workspace.nextQuestion)}
-                disabled={!question || workspace.selectedIndex >= workspace.questions.length - 1}
-                aria-label="Next question"
-                className="flex h-8 items-center gap-1 rounded-control border border-paper-line bg-paper-panel px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
-              >
-                <span className="hidden sm:inline">Next</span>
-                <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
 
-          <h2 className="mt-2 font-sans text-lg font-semibold leading-snug text-paper-ink sm:text-xl">
-            {question?.question_text ?? 'Select a question from the list to see it here.'}
-          </h2>
-        </section>
+            <h2 className="mt-2 line-clamp-2 min-h-[3.5rem] font-sans text-lg font-semibold leading-snug text-paper-ink sm:text-xl">
+              {question?.question_text ??
+                (workspace.topicLoading
+                  ? 'Loading questions…'
+                  : 'Select a question from the list to see it here.')}
+            </h2>
+          </section>
+        ) : (
+          <div
+            className="flex items-center justify-center py-3"
+            aria-label="Current question"
+          >
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
+              No questions selected
+            </p>
+          </div>
+        )
       }
     >
       {preview}

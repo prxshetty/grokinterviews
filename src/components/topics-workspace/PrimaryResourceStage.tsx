@@ -28,6 +28,7 @@ interface PrimaryResourceStageProps {
   primaryResource: Resource | null;
   loading: boolean;
   error: string | null;
+  loadingLabel?: string;
   emptyTitle?: string | undefined;
   emptyDescription?: string | undefined;
   onRetry: () => void;
@@ -37,6 +38,7 @@ export default function PrimaryResourceStage({
   primaryResource,
   loading,
   error,
+  loadingLabel = 'Loading resources',
   emptyTitle,
   emptyDescription,
   onRetry,
@@ -105,7 +107,7 @@ export default function PrimaryResourceStage({
         <div
           className={cn(
             'paper-grid relative flex flex-1 items-center justify-center bg-paper-panel',
-            primaryResource
+            primaryResource || loading
               ? 'min-h-[220px] sm:min-h-[320px] lg:min-h-[360px]'
               : 'min-h-[180px] sm:min-h-[220px]'
           )}
@@ -114,7 +116,7 @@ export default function PrimaryResourceStage({
             <div className="flex flex-col items-center gap-3 text-paper-muted">
               <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
               <span className="font-mono text-[10px] uppercase tracking-[0.08em]">
-                Loading resources
+                {loadingLabel}
               </span>
             </div>
           ) : error ? (
@@ -207,19 +209,12 @@ export default function PrimaryResourceStage({
         </div>
 
         {primaryResource && (
-          <div className="flex flex-col gap-3 border-t border-paper-line bg-paper-sheet p-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-paper-line bg-paper-panel px-2 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
-                  {typeInfo?.title ?? primaryResource.type ?? 'Resource'}
-                </span>
-                {primaryResource.relevance_score ? (
-                  <span className="font-mono text-[9px] text-paper-muted">
-                    relevance {Math.round(primaryResource.relevance_score)}
-                  </span>
-                ) : null}
-              </div>
-              <h2 className="mt-2 font-sans text-base font-semibold leading-snug text-paper-ink sm:text-lg">
+          <div className="flex flex-col gap-2 border-t border-paper-line bg-paper-sheet p-2.5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <h2
+                className="line-clamp-1 font-sans text-base font-semibold leading-snug text-paper-ink sm:text-lg"
+                title={primaryResource.title ?? undefined}
+              >
                 {primaryResource.title ?? 'Untitled resource'}
               </h2>
               {primaryResource.description ? (
@@ -227,20 +222,23 @@ export default function PrimaryResourceStage({
                   {primaryResource.description}
                 </p>
               ) : null}
+              {primaryResource.relevance_score ? (
+                <span className="mt-1 block font-mono text-[8px] uppercase tracking-[0.06em] text-paper-muted">
+                  relevance {Math.round(primaryResource.relevance_score)}
+                </span>
+              ) : null}
             </div>
 
             {!showPdf && primaryResource.url && (
-              <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
-                <a
-                  href={primaryResource.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-control border border-paper-line bg-paper-accent px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink transition-transform hover:border-paper-line-strong active:scale-[0.98]"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  Open resource
-                </a>
-              </div>
+              <a
+                href={primaryResource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-control border border-paper-line bg-paper-accent px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink transition-transform hover:border-paper-line-strong active:scale-[0.98]"
+              >
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                Open resource
+              </a>
             )}
           </div>
         )}

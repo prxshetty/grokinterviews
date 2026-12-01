@@ -5,7 +5,6 @@ import { Check, Copy } from 'lucide-react';
 import { AnswerDisplay } from '@/components/questions/AnswerDisplay';
 import { useQuestionAnswer } from '@/hooks/questions/useQuestionAnswer';
 import { isAIConfigured } from '@/utils/ai-config-storage';
-import PaperBookmarkButton from './PaperBookmarkButton';
 import { useTopicsShell } from './TopicsShell';
 import type { WorkspaceQuestion } from './useWorkspace';
 
@@ -48,6 +47,7 @@ export default function AnswerPanel({
   });
 
   const answerText = (hasPredefinedAnswer ? question.answer_text : generatedAnswer) ?? '';
+  const showHeader = Boolean(answerText) || isGenerating;
 
   const copyAnswer = async () => {
     if (!answerText) return;
@@ -63,43 +63,39 @@ export default function AnswerPanel({
   return (
     <section
       id="answer-panel"
-      className="flex flex-col scroll-mt-4 lg:min-h-0 lg:flex-1 lg:scroll-mt-24"
+      className="flex flex-col rounded-paper border border-paper-line bg-paper-panel p-2 scroll-mt-4 sm:p-2.5 lg:min-h-0 lg:flex-1 lg:scroll-mt-24"
       aria-label="Answer"
     >
-      <div className="relative z-20 flex items-center justify-between gap-2 border-b border-paper-line bg-paper pb-2 lg:sticky lg:top-0">
-        <div className="flex min-w-0 items-center gap-2">
-          <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
-            Answer
-          </p>
-          {isGenerating ? (
-            <span className="font-mono text-[9px] text-paper-muted">generating…</span>
+      {showHeader ? (
+        <div className="relative z-20 mb-2 flex items-center justify-between gap-2 border-b border-paper-line pb-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
+              Answer
+            </p>
+            {isGenerating ? (
+              <span className="font-mono text-[9px] text-paper-muted">generating…</span>
+            ) : null}
+          </div>
+
+          {answerText ? (
+            <button
+              type="button"
+              onClick={copyAnswer}
+              className="inline-flex flex-shrink-0 items-center rounded-control border border-paper-line bg-paper-sheet px-2 py-1.5 text-paper-ink transition-colors hover:border-paper-line-strong active:scale-[0.98]"
+              aria-label={copied ? 'Answer copied' : 'Copy answer'}
+              title={copied ? 'Answer copied' : 'Copy answer'}
+            >
+              {copied ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
           ) : null}
         </div>
+      ) : null}
 
-        <div className="flex flex-shrink-0 items-center gap-1.5">
-          <PaperBookmarkButton
-            questionId={question.id}
-            topicId={topicId}
-            categoryId={categoryId}
-          />
-          <button
-            type="button"
-            onClick={copyAnswer}
-            disabled={!answerText}
-            className="inline-flex items-center rounded-control border border-paper-line bg-paper-sheet px-2 py-1.5 text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
-            aria-label={copied ? 'Answer copied' : 'Copy answer'}
-            title={copied ? 'Answer copied' : 'Copy answer'}
-          >
-            {copied ? (
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-2 h-[min(52vh,520px)] min-h-[240px] overflow-hidden rounded-control bg-paper-sheet lg:h-auto lg:min-h-0 lg:flex-1">
+      <div className="h-[min(52vh,520px)] min-h-[240px] overflow-hidden rounded-control bg-paper-sheet lg:h-auto lg:min-h-0 lg:flex-1">
         {needsSetup ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <p className="max-w-xs font-sans text-sm leading-6 text-paper-muted">
