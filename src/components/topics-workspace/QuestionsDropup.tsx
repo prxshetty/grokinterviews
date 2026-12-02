@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { List, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { X } from 'lucide-react';
 import FilterMenu, { type FilterMenuOption } from './FilterMenu';
 import QuestionListPanel from './QuestionListPanel';
 import type {
@@ -15,6 +14,9 @@ import { DIFFICULTIES, normalizeDifficulty } from './useWorkspace';
 interface QuestionsDropupProps {
   workspace: WorkspaceState;
   onSelect: (question: WorkspaceQuestion) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  triggerRef?: RefObject<HTMLElement | null>;
 }
 
 const DIFFICULTY_LABELS: Record<DifficultyFilter, string> = {
@@ -23,18 +25,26 @@ const DIFFICULTY_LABELS: Record<DifficultyFilter, string> = {
   advanced: 'Advanced',
 };
 
-export default function QuestionsDropup({ workspace, onSelect }: QuestionsDropupProps) {
-  const [open, setOpen] = useState(false);
+export default function QuestionsDropup({
+  workspace,
+  onSelect,
+  open,
+  onOpenChange,
+  triggerRef,
+}: QuestionsDropupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target)) return;
+      if (triggerRef?.current?.contains(target)) return;
+      onOpenChange(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') onOpenChange(false);
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -43,7 +53,7 @@ export default function QuestionsDropup({ workspace, onSelect }: QuestionsDropup
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open]);
+  }, [onOpenChange, open, triggerRef]);
 
   const counts = useMemo(() => {
     const next: Record<string, number> = {};
@@ -80,7 +90,7 @@ export default function QuestionsDropup({ workspace, onSelect }: QuestionsDropup
             />
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => onOpenChange(false)}
               aria-label="Close questions"
               className="flex h-6 w-6 items-center justify-center rounded-control border border-paper-line text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink active:scale-[0.98]"
             >
@@ -93,27 +103,12 @@ export default function QuestionsDropup({ workspace, onSelect }: QuestionsDropup
               workspace={workspace}
               onSelectQuestion={(question) => {
                 onSelect(question);
-                setOpen(false);
+                onOpenChange(false);
               }}
             />
           </div>
         </div>
       )}
-
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-label="Show questions"
-        aria-expanded={open}
-        className={cn(
-          'flex h-8 items-center gap-1 rounded-control border px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] transition-colors active:scale-[0.98]',
-          open
-            ? 'border-transparent bg-paper-accent text-paper-accent-ink'
-            : 'border-paper-line bg-paper-panel text-paper-ink hover:border-paper-line-strong'
-        )}
-      >
-        <List className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
     </div>
   );
 }

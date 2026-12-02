@@ -1,5 +1,21 @@
 import OpenAI from 'openai';
+import { z } from 'zod';
+
 export type AIProvider = 'openai' | 'google';
+
+/** User-provided OpenAI-compatible endpoints must be absolute HTTPS URLs (localhost allowed for development). */
+export const aiBaseUrlSchema = z
+  .string()
+  .trim()
+  .min(1, 'Base URL is required')
+  .url('Enter a valid URL')
+  .refine(
+    (value) =>
+      value.startsWith('https://') ||
+      value.startsWith('http://localhost') ||
+      value.startsWith('http://127.0.0.1'),
+    'Use HTTPS (localhost is allowed for development)'
+  );
 
 // Base URLs for OpenAI SDK compatibility
 const PROVIDER_BASE_URLS: Record<AIProvider, string | undefined> = {
@@ -101,6 +117,14 @@ export function getDefaultModel(provider: AIProvider): AIModelConfig {
     const models = PROVIDER_MODELS[provider];
     const balanced = models.find(m => m.tier === 'cheap');
     return balanced ?? models[0]!;
+}
+
+// Create an OpenAI-compatible client for a user-provided base URL
+export function createAIClientWithBaseUrl(baseURL: string, apiKey: string): OpenAI {
+    return new OpenAI({
+        apiKey,
+        baseURL: baseURL.replace(/\/$/, ''),
+    });
 }
 
 // Create an OpenAI-compatible client for the specified provider

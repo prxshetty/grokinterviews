@@ -172,6 +172,11 @@ export default function ResourcePicker({
           <span className="line-clamp-1 min-w-0 flex-1 font-sans text-[11px] font-medium text-paper-ink">
             {title}
           </span>
+          {expanded ? (
+            <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-paper-muted" aria-hidden="true" />
+          ) : (
+            <ChevronUp className="h-3.5 w-3.5 flex-shrink-0 text-paper-muted" aria-hidden="true" />
+          )}
         </button>
 
         <button
@@ -213,20 +218,6 @@ export default function ResourcePicker({
           />
         )}
 
-        <button
-          type="button"
-          onClick={onToggleExpanded}
-          aria-expanded={expanded}
-          aria-controls="resource-list"
-          aria-label={expanded ? 'Collapse resources' : 'Expand resources'}
-          className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-control border border-paper-line text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink active:scale-[0.98]"
-        >
-          {expanded ? (
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-        </button>
       </div>
     </section>
   );

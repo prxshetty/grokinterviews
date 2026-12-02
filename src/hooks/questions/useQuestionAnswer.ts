@@ -86,6 +86,7 @@ export function useQuestionAnswer({
           categoryId,
           apiKey: aiConfig.apiKey,
           provider: aiConfig.provider,
+          baseUrl: aiConfig.baseUrl,
           modelId: aiConfig.modelId,
           preferences,
         }),

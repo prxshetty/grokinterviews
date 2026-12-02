@@ -3,9 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, Github, Menu, Search, X } from 'lucide-react';
+import { Github, Menu, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/ui/Logo';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { MAIN_NAV_ITEMS } from '@/config';
 import SettingsMenu from './SettingsMenu';
 import { useTopicsShell } from './TopicsShell';
@@ -26,6 +31,32 @@ function XLogo({ className }: { className?: string }) {
     >
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
+  );
+}
+
+function VoiceNavItem({ className }: { className: string }) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className={className}>
+          Voice
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="center"
+        sideOffset={6}
+        className="w-60 rounded-paper border-paper-line bg-paper-panel p-3 text-left text-paper-ink shadow-paper-pop"
+      >
+        <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
+          Coming soon
+        </p>
+        <p className="mt-1.5 max-w-[15rem] font-sans text-xs leading-5 text-paper-ink">
+          Voice interviews are being rebuilt for this workspace. Speak through
+          questions, hear feedback, and review everything in one place — landing
+          here soon.
+        </p>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -73,7 +104,7 @@ export default function TopicsTopbar() {
 
   return (
     <div className="flex-shrink-0 border-b border-paper-line bg-paper">
-      <header className="mx-auto flex h-[54px] w-full max-w-[1672px] items-center gap-3 px-3 sm:px-4">
+      <header className="relative mx-auto flex h-[54px] w-full max-w-[1672px] items-center gap-3 px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-1.5">
           {isWorkspace && (
             <button
@@ -98,29 +129,37 @@ export default function TopicsTopbar() {
           </Link>
         </div>
 
-        <nav
-          className="mx-auto hidden items-center gap-1 rounded-control border border-paper-line bg-paper-sheet p-1 lg:flex"
-          aria-label="Primary"
-        >
-          {MAIN_NAV_ITEMS.map((item) => {
-            const active = isActivePath(pathname, item.href);
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'rounded-[6px] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98]',
-                  active
-                    ? 'bg-paper-accent text-paper-accent-ink shadow-paper-pop'
-                    : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block">
+          <nav
+            className="pointer-events-auto flex items-center gap-1 rounded-control border border-paper-line bg-paper-sheet p-1 lg:-translate-x-[176px] xl:-translate-x-10"
+            aria-label="Primary"
+          >
+            {MAIN_NAV_ITEMS.map((item) => {
+              const active = isActivePath(pathname, item.href);
+              const itemClass = cn(
+                'rounded-[6px] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98]',
+                active
+                  ? 'bg-paper-accent text-paper-accent-ink shadow-paper-pop'
+                  : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
+              );
+
+              if (item.id === 'voice') {
+                return <VoiceNavItem key={item.id} className={itemClass} />;
+              }
+
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={itemClass}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
         <div className="ml-auto flex items-center gap-1.5">
           <label className="relative hidden items-center md:flex">
@@ -134,7 +173,7 @@ export default function TopicsTopbar() {
               onChange={(event) => setFilterQuery(event.target.value)}
               placeholder={searchPlaceholder}
               aria-label="Search domains, sections, and topics"
-              className="h-9 w-56 rounded-control border border-paper-line bg-paper-sheet pl-8 pr-14 font-mono text-xs text-paper-ink outline-none transition-colors placeholder:text-paper-muted focus:border-paper-line-strong lg:w-72"
+              className="h-9 w-56 rounded-control border border-paper-line bg-paper-sheet pl-8 pr-14 font-mono text-xs text-paper-ink outline-none transition-colors placeholder:text-paper-muted lg:w-72"
             />
             <span className="pointer-events-none absolute right-2 rounded border border-paper-line px-1.5 py-0.5 font-mono text-[10px] text-paper-muted">
               Ctrl K
@@ -154,14 +193,6 @@ export default function TopicsTopbar() {
               <Search className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
-
-          <Link
-            href="/bookmarks"
-            className="hidden h-9 w-9 items-center justify-center rounded-control border border-paper-line bg-paper-panel text-paper-muted transition-colors hover:text-paper-ink active:scale-[0.97] sm:flex"
-            aria-label="Bookmarks"
-          >
-            <Bookmark className="h-4 w-4" aria-hidden="true" />
-          </Link>
 
           <SettingsMenu />
 
@@ -202,7 +233,7 @@ export default function TopicsTopbar() {
               onChange={(event) => setFilterQuery(event.target.value)}
               placeholder={searchPlaceholder}
               aria-label="Search domains, sections, and topics"
-              className="h-10 w-full rounded-control border border-paper-line bg-paper-sheet pl-8 pr-3 font-mono text-base text-paper-ink outline-none placeholder:text-paper-muted focus:border-paper-line-strong"
+              className="h-10 w-full rounded-control border border-paper-line bg-paper-sheet pl-8 pr-3 font-mono text-base text-paper-ink outline-none placeholder:text-paper-muted"
             />
           </label>
         </div>
@@ -214,17 +245,23 @@ export default function TopicsTopbar() {
       >
         {MAIN_NAV_ITEMS.map((item) => {
           const active = isActivePath(pathname, item.href);
+          const itemClass = cn(
+            'flex-shrink-0 rounded-[6px] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
+            active
+              ? 'bg-paper-accent text-paper-accent-ink'
+              : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
+          );
+
+          if (item.id === 'voice') {
+            return <VoiceNavItem key={item.id} className={itemClass} />;
+          }
+
           return (
             <Link
               key={item.id}
               href={item.href}
               aria-current={active ? 'page' : undefined}
-              className={cn(
-                'flex-shrink-0 rounded-[6px] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
-                active
-                  ? 'bg-paper-accent text-paper-accent-ink'
-                  : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
-              )}
+              className={itemClass}
             >
               {item.label}
             </Link>

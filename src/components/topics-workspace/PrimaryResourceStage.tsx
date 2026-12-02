@@ -170,14 +170,24 @@ export default function PrimaryResourceStage({
             />
           ) : primaryResource && type === 'website' ? (
             <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-              <span className="flex h-24 w-24 items-center justify-center rounded-paper border border-paper-line bg-paper-sheet shadow-paper-control">
-                <Globe className="h-9 w-9 text-paper-muted" aria-hidden="true" />
-              </span>
+              {previewImage ? (
+                <span className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-paper border border-paper-line bg-paper-sheet p-3 shadow-paper-control">
+                  <Image
+                    src={previewImage}
+                    alt=""
+                    width={96}
+                    height={96}
+                    unoptimized
+                    className="h-full w-full object-contain"
+                  />
+                </span>
+              ) : (
+                <span className="flex h-24 w-24 items-center justify-center rounded-paper border border-paper-line bg-paper-sheet shadow-paper-control">
+                  <Globe className="h-9 w-9 text-paper-muted" aria-hidden="true" />
+                </span>
+              )}
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
                 {getDomainFromUrl(primaryResource.url ?? '') ?? 'Website'}
-              </span>
-              <span className="max-w-md font-sans text-sm leading-6 text-paper-muted">
-                Open this resource to read the full article.
               </span>
             </div>
           ) : primaryResource ? (
@@ -234,7 +244,7 @@ export default function PrimaryResourceStage({
                 href={primaryResource.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-control border border-paper-line bg-paper-accent px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink transition-transform hover:border-paper-line-strong active:scale-[0.98]"
+                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-control border border-paper-line bg-paper-accent px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink shadow-paper-pop transition-[transform,box-shadow] hover:-translate-y-0.5 hover:border-paper-line-strong active:scale-[0.98]"
               >
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 Open resource

@@ -10,37 +10,27 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { aiBaseUrlSchema } from '@/utils/ai-client';
 import {
-  type AIProvider,
-  getDefaultModel,
-  getModelsForProvider,
-} from '@/utils/ai-client';
-import {
-  type AnswerDepth,
-  clearAPIKey,
-  getAPIKey,
   getAnswerDepth,
+  getBaseUrl,
+  getCustomApiKey,
+  getCustomModel,
   getIncludeCode,
-  getSelectedModel,
-  getSelectedProvider,
-  hasAPIKey,
+  hasCustomApiKey,
   setAnswerDepth,
-  setAPIKey,
+  setBaseUrl,
+  setCustomApiKey,
+  setCustomModel,
   setIncludeCode,
-  setSelectedModel,
-  setSelectedProvider,
 } from '@/utils/ai-config-storage';
+import type { AnswerDepth } from '@/utils/ai-config-storage';
 import { useTopicsShell } from './TopicsShell';
 
 const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
   { value: 'system', label: 'System' },
-];
-
-const PROVIDER_OPTIONS: { value: AIProvider; label: string }[] = [
-  { value: 'openai', label: 'OpenAI' },
-  { value: 'google', label: 'Google' },
 ];
 
 const DEPTH_OPTIONS: { value: AnswerDepth; label: string }[] = [
@@ -72,53 +62,45 @@ export default function SettingsMenu() {
   const { theme, switchThemeFromElement } = useSpacemanTheme();
   const { settingsOpen, setSettingsOpen } = useTopicsShell();
   const [mounted, setMounted] = useState(false);
-  const [provider, setProvider] = useState<AIProvider>('openai');
+  const [baseUrlInput, setBaseUrlInput] = useState('');
+  const [modelInput, setModelInput] = useState('');
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
   const [isKeyStored, setIsKeyStored] = useState(false);
   const [isSavingKey, setIsSavingKey] = useState(false);
-  const [modelInput, setModelInput] = useState('');
   const [answerDepth, setAnswerDepthState] = useState<AnswerDepth>('standard');
   const [includeCode, setIncludeCodeState] = useState(true);
 
   useEffect(() => {
     setMounted(true);
-    const storedProvider = getSelectedProvider() ?? 'openai';
-    const hasStoredKey = hasAPIKey(storedProvider);
-    setProvider(storedProvider);
-    setIsKeyStored(hasStoredKey);
-    setApiKeyInput(hasStoredKey ? getAPIKey(storedProvider) ?? '' : '');
-    setModelInput(
-      getSelectedModel(storedProvider) ?? getDefaultModel(storedProvider).id
-    );
+    setBaseUrlInput(getBaseUrl() ?? '');
+    setModelInput(getCustomModel() ?? '');
+    setIsKeyStored(hasCustomApiKey());
+    setApiKeyInput(hasCustomApiKey() ? getCustomApiKey() ?? '' : '');
     setAnswerDepthState(getAnswerDepth());
     setIncludeCodeState(getIncludeCode());
   }, []);
 
-  const models = getModelsForProvider(provider);
   const activeTheme = mounted ? theme : undefined;
 
-  const handleProviderChange = (nextProvider: AIProvider) => {
-    const hasStoredKey = hasAPIKey(nextProvider);
-    setProvider(nextProvider);
-    setSelectedProvider(nextProvider);
-    setIsKeyStored(hasStoredKey);
-    setApiKeyInput(hasStoredKey ? getAPIKey(nextProvider) ?? '' : '');
-    const nextModel =
-      getSelectedModel(nextProvider) ?? getDefaultModel(nextProvider).id;
-    setModelInput(nextModel);
-    setSelectedModel(nextProvider, nextModel);
-  };
-
-  const handleSelectModel = (modelId: string) => {
-    setModelInput(modelId);
-    setSelectedModel(provider, modelId);
+  const handleSaveBaseUrl = () => {
+    const parsed = aiBaseUrlSchema.safeParse(baseUrlInput);
+    if (!parsed.success) {
+      toast.error('Invalid base URL', {
+        description: parsed.error.issues[0]?.message,
+      });
+      return;
+    }
+    setBaseUrl(parsed.data);
+    setBaseUrlInput(parsed.data);
+    toast.success('API endpoint saved');
   };
 
   const handleSaveModel = () => {
     const modelId = modelInput.trim();
     if (!modelId) return;
-    setSelectedModel(provider, modelId);
+    setCustomModel(modelId);
+    setModelInput(modelId);
     toast.success('Model saved', { description: modelId });
   };
 
@@ -126,16 +108,36 @@ export default function SettingsMenu() {
     const keyToTest = apiKeyInput.trim();
     if (!keyToTest) return;
 
+    const parsedBaseUrl = aiBaseUrlSchema.safeParse(baseUrlInput);
+    if (!parsedBaseUrl.success) {
+      toast.error('Invalid base URL', {
+        description: parsedBaseUrl.error.issues[0]?.message,
+      });
+      return;
+    }
+    if (!modelInput.trim()) {
+      toast.error('Model required', {
+        description: 'Add the model ID you want to use.',
+      });
+      return;
+    }
+
     setIsSavingKey(true);
     try {
       const response = await fetch('/api/test-ai-connection', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider, apiKey: keyToTest }),
+        body: JSON.stringify({
+          apiKey: keyToTest,
+          baseUrl: parsedBaseUrl.data,
+          model: modelInput.trim(),
+        }),
       });
 
       if (response.ok) {
-        setAPIKey(provider, keyToTest);
+        setBaseUrl(parsedBaseUrl.data);
+        setCustomApiKey(keyToTest);
+        setCustomModel(modelInput.trim());
         setIsKeyStored(true);
         setApiKeyInput('');
         toast.success('API key saved');
@@ -157,7 +159,7 @@ export default function SettingsMenu() {
   };
 
   const handleClearApiKey = () => {
-    clearAPIKey(provider);
+    setCustomApiKey('');
     setIsKeyStored(false);
     setApiKeyInput('');
     toast.success('API key cleared');
@@ -215,23 +217,48 @@ export default function SettingsMenu() {
         </div>
 
         <div className={sectionClass}>
-          <p className={labelClass}>Provider</p>
+          <p className={labelClass}>API endpoint</p>
+          <p className="font-sans text-[10px] leading-4 text-paper-muted">
+            Any OpenAI-compatible base URL and model ID.
+          </p>
           <div className="flex gap-1">
-            {PROVIDER_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => handleProviderChange(option.value)}
-                aria-pressed={provider === option.value}
-                className={cn(
-                  chipBase,
-                  'flex-1',
-                  provider === option.value ? chipActive : chipIdle
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
+            <input
+              type="url"
+              value={baseUrlInput}
+              onChange={(event) => setBaseUrlInput(event.target.value)}
+              onKeyDown={stopMenuKeydown}
+              placeholder="https://api.example.com/v1"
+              aria-label="API base URL"
+              spellCheck={false}
+              className={fieldClass}
+            />
+            <button
+              type="button"
+              onClick={handleSaveBaseUrl}
+              className="h-8 rounded-control border border-paper-line px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong"
+            >
+              Save
+            </button>
+          </div>
+          <div className="flex gap-1">
+            <input
+              type="text"
+              value={modelInput}
+              onChange={(event) => setModelInput(event.target.value)}
+              onKeyDown={stopMenuKeydown}
+              placeholder="Model ID"
+              aria-label="Model ID"
+              spellCheck={false}
+              className={fieldClass}
+            />
+            <button
+              type="button"
+              onClick={handleSaveModel}
+              disabled={!modelInput.trim()}
+              className="h-8 rounded-control border border-paper-line px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Save
+            </button>
           </div>
         </div>
 
@@ -252,7 +279,7 @@ export default function SettingsMenu() {
               onChange={(event) => setApiKeyInput(event.target.value)}
               onKeyDown={stopMenuKeydown}
               placeholder={isKeyStored ? 'Key stored - enter new key' : 'Enter API key'}
-              aria-label={`${provider === 'openai' ? 'OpenAI' : 'Google'} API key`}
+              aria-label="API key"
               autoComplete="off"
               className={cn(fieldClass, 'pr-8')}
             />
@@ -291,47 +318,6 @@ export default function SettingsMenu() {
                 Clear
               </button>
             )}
-          </div>
-        </div>
-
-        <div className={sectionClass}>
-          <p className={labelClass}>Model</p>
-          <div className="flex gap-1">
-            <input
-              type="text"
-              value={modelInput}
-              onChange={(event) => setModelInput(event.target.value)}
-              onKeyDown={stopMenuKeydown}
-              placeholder="Model id"
-              aria-label="Model id"
-              spellCheck={false}
-              className={fieldClass}
-            />
-            <button
-              type="button"
-              onClick={handleSaveModel}
-              disabled={!modelInput.trim()}
-              className="h-8 rounded-control bg-paper-accent px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Save
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {models.map((model) => (
-              <button
-                key={model.id}
-                type="button"
-                onClick={() => handleSelectModel(model.id)}
-                aria-pressed={modelInput === model.id}
-                className={cn(
-                  chipBase,
-                  'text-[9px]',
-                  modelInput === model.id ? chipActive : chipIdle
-                )}
-              >
-                {model.name}
-              </button>
-            ))}
           </div>
         </div>
 

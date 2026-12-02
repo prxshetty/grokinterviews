@@ -95,7 +95,7 @@ export default function AnswerPanel({
         </div>
       ) : null}
 
-      <div className="h-[min(52vh,520px)] min-h-[240px] overflow-hidden rounded-control bg-paper-sheet lg:h-auto lg:min-h-0 lg:flex-1">
+      <div className="flex h-[min(52vh,520px)] min-h-[240px] min-w-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1">
         {needsSetup ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <p className="max-w-xs font-sans text-sm leading-6 text-paper-muted">

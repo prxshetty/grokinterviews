@@ -16,7 +16,7 @@ export function AnswerSkeleton({ loading = false }: { loading?: boolean }) {
       className="flex flex-col rounded-paper border border-paper-line bg-paper-panel p-2 scroll-mt-4 sm:p-2.5 lg:min-h-0 lg:flex-1 lg:scroll-mt-24"
       aria-label="Answer"
     >
-      <div className="flex h-[min(52vh,520px)] min-h-[240px] flex-col items-center justify-center gap-2 overflow-hidden rounded-control bg-paper-sheet px-6 text-center lg:h-auto lg:min-h-0 lg:flex-1">
+      <div className="flex h-[min(52vh,520px)] min-h-[240px] flex-col items-center justify-center gap-2 overflow-hidden px-6 text-center lg:h-auto lg:min-h-0 lg:flex-1">
         {loading ? (
           <Loader2 className="h-6 w-6 animate-spin text-paper-muted" aria-hidden="true" />
         ) : (

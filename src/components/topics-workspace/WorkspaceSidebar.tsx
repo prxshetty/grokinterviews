@@ -185,7 +185,7 @@ export function SidebarTree({
                     </p>
                   )}
 
-                  {filteredSections.map((section, index) => {
+                  {filteredSections.map((section) => {
                     const isActive = section.id === activeSectionId;
                     const expanded = isActive && !isActiveSectionCollapsed;
                     const SectionIcon = expanded ? FolderOpen : Folder;
@@ -213,9 +213,6 @@ export function SidebarTree({
                             )}
                             aria-hidden="true"
                           />
-                          <span className="w-4 flex-shrink-0 text-[9px] text-paper-muted">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
                           <span className="line-clamp-2 min-w-0 flex-1 leading-4">{section.label}</span>
                           {isActive && topicsLoading && (
                             <Loader2

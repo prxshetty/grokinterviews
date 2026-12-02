@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Loader2, RotateCw } from 'lucide-react';
 import type { UseResourcesReturn } from '@/types';
 import type { ResourceSelection } from './useQuestionResourceSelection';
@@ -23,15 +23,15 @@ function WorkspaceFrame({
   footer?: ReactNode;
 }) {
   return (
-    <main id="workspace-main" className="flex min-h-0 flex-1 flex-col">
+    <main id="workspace-main" className="flex min-h-0 flex-1 flex-col gap-3">
       <div
         id="workspace-main-scroll"
-        className="paper-scroll min-h-0 flex-1 overflow-y-auto p-4 sm:p-5"
+        className="paper-scroll min-h-0 flex-1 overflow-y-auto"
       >
-        <div className="flex h-full flex-col gap-4">{children}</div>
+        <div className="flex h-full flex-col gap-3">{children}</div>
       </div>
       {footer ? (
-        <div className="flex-shrink-0 border-t border-paper-line bg-paper-panel px-4 pb-2 pt-2 sm:px-5">
+        <div className="relative flex-shrink-0 rounded-paper border border-paper-line bg-paper-panel p-3 sm:p-4">
           {footer}
         </div>
       ) : null}
@@ -106,12 +106,18 @@ export default function WorkspaceMain({
   resourceSelection,
 }: WorkspaceMainProps) {
   const question = workspace.selectedQuestion;
+  const [questionsOpen, setQuestionsOpen] = useState(false);
+  const questionTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     document
       .getElementById('workspace-main-scroll')
       ?.scrollTo({ top: 0, behavior: 'auto' });
   }, [workspace.activeSectionId, workspace.activeTopicId, question?.id]);
+
+  useEffect(() => {
+    setQuestionsOpen(false);
+  }, [question?.id]);
 
   const moveQuestion = (move: () => void) => {
     move();
@@ -242,7 +248,7 @@ export default function WorkspaceMain({
     <WorkspaceFrame
       footer={
         showQuestionControls ? (
-          <section className="relative py-1" aria-label="Current question">
+          <section className="flex flex-col gap-2" aria-label="Current question">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
@@ -272,6 +278,9 @@ export default function WorkspaceMain({
                   <QuestionsDropup
                     workspace={workspace}
                     onSelect={(next) => moveQuestion(() => workspace.selectQuestion(next))}
+                    open={questionsOpen}
+                    onOpenChange={setQuestionsOpen}
+                    triggerRef={questionTriggerRef}
                   />
                 ) : null}
                 <button
@@ -279,29 +288,42 @@ export default function WorkspaceMain({
                   onClick={() => moveQuestion(workspace.previousQuestion)}
                   disabled={!question || workspace.selectedIndex <= 0}
                   aria-label="Previous question"
-                  className="flex h-8 items-center gap-1 rounded-control border border-paper-line bg-paper-panel px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
+                  className="flex h-8 w-8 items-center justify-center rounded-control border border-paper-line bg-paper-panel text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Previous</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => moveQuestion(workspace.nextQuestion)}
                   disabled={!question || workspace.selectedIndex >= workspace.questions.length - 1}
                   aria-label="Next question"
-                  className="flex h-8 items-center gap-1 rounded-control border border-paper-line bg-paper-panel px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
+                  className="flex h-8 w-8 items-center justify-center rounded-control border border-paper-line bg-paper-panel text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
                 >
-                  <span className="hidden sm:inline">Next</span>
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <h2 className="mt-2 line-clamp-2 min-h-[3.5rem] font-sans text-lg font-semibold leading-snug text-paper-ink sm:text-xl">
-              {question?.question_text ??
+            <h2 className="min-h-[3.5rem] font-sans text-base font-semibold leading-snug text-paper-ink sm:text-lg">
+              {showQuestionsDropup ? (
+                <button
+                  ref={questionTriggerRef}
+                  type="button"
+                  onClick={() => setQuestionsOpen((value) => !value)}
+                  aria-expanded={questionsOpen}
+                  className="w-full text-left decoration-paper-line-strong underline-offset-4 hover:underline"
+                >
+                  {question?.question_text ??
+                    (workspace.topicLoading
+                      ? 'Loading questions…'
+                      : 'Select a question from the list to see it here.')}
+                </button>
+              ) : (
+                question?.question_text ??
                 (workspace.topicLoading
                   ? 'Loading questions…'
-                  : 'Select a question from the list to see it here.')}
+                  : 'Select a question from the list to see it here.')
+              )}
             </h2>
           </section>
         ) : (
