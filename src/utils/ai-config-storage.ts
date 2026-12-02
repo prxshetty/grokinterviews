@@ -5,10 +5,21 @@ import type { AIProvider } from './ai-client';
 
 export type AnswerDepth = 'brief' | 'standard' | 'comprehensive';
 
+/** Fired when settings change so open panels can re-read localStorage. */
+export const AI_CONFIG_CHANGED_EVENT = 'ai-config-changed';
+
+export function notifyAIConfigChanged(): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new Event(AI_CONFIG_CHANGED_EVENT));
+}
+
 const STORAGE_KEYS = {
     PROVIDER: 'ai_provider',
     API_KEY_PREFIX: 'ai_key_',
     MODEL_PREFIX: 'ai_model_',
+    BASE_URL: 'ai_base_url',
+    CUSTOM_API_KEY: 'ai_key_custom',
+    CUSTOM_MODEL: 'ai_model_custom',
     ANSWER_DEPTH: 'ai_answer_depth',
     INCLUDE_CODE: 'ai_include_code',
 } as const;
@@ -27,7 +38,58 @@ function deobfuscate(text: string): string {
     }
 }
 
-// Provider management
+// User-provided OpenAI-compatible endpoint management
+export function getBaseUrl(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(STORAGE_KEYS.BASE_URL);
+}
+
+export function setBaseUrl(baseUrl: string): void {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(STORAGE_KEYS.BASE_URL, baseUrl.trim().replace(/\/$/, ''));
+}
+
+export function clearBaseUrl(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(STORAGE_KEYS.BASE_URL);
+}
+
+export function getCustomApiKey(): string | null {
+    if (typeof window === 'undefined') return null;
+    const stored = localStorage.getItem(STORAGE_KEYS.CUSTOM_API_KEY);
+    return stored ? deobfuscate(stored) : null;
+}
+
+export function setCustomApiKey(key: string): void {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(STORAGE_KEYS.CUSTOM_API_KEY, obfuscate(key));
+}
+
+export function hasCustomApiKey(): boolean {
+    return !!getCustomApiKey();
+}
+
+export function clearCustomApiKey(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(STORAGE_KEYS.CUSTOM_API_KEY);
+}
+
+export function getCustomModel(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL);
+}
+
+export function setCustomModel(modelId: string): void {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(STORAGE_KEYS.CUSTOM_MODEL, modelId.trim());
+}
+
+export function clearCustomModel(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(STORAGE_KEYS.CUSTOM_MODEL);
+}
+
+// Provider management (legacy settings UI)
 export function getSelectedProvider(): AIProvider | null {
     if (typeof window === 'undefined') return null;
     const provider = localStorage.getItem(STORAGE_KEYS.PROVIDER);
@@ -103,9 +165,23 @@ export interface AIConfig {
     provider: AIProvider;
     apiKey: string;
     modelId: string;
+    baseUrl?: string;
 }
 
 export function getAIConfig(): AIConfig | null {
+    const baseUrl = getBaseUrl();
+    const customApiKey = getCustomApiKey();
+    const customModel = getCustomModel();
+
+    if (baseUrl && customApiKey && customModel) {
+        return {
+            provider: 'openai',
+            apiKey: customApiKey,
+            modelId: customModel,
+            baseUrl,
+        };
+    }
+
     const provider = getSelectedProvider();
     if (!provider) return null;
 
@@ -121,6 +197,20 @@ export function getAIConfig(): AIConfig | null {
 // Check if AI is fully configured
 export function isAIConfigured(): boolean {
     return getAIConfig() !== null;
+}
+
+/** Explains exactly what is missing, instead of always blaming the API key. */
+export function getAIConfigSetupMessage(): string | null {
+    if (isAIConfigured()) return null;
+
+    const baseUrl = getBaseUrl();
+    if (baseUrl && !getCustomModel()) {
+        return 'Add a Model ID in Settings to generate answers for this question.';
+    }
+    if (baseUrl && getCustomModel() && !hasCustomApiKey()) {
+        return 'Add your API key in Settings to generate answers for this question.';
+    }
+    return 'Add your API endpoint, Model ID, and API key in Settings to generate answers.';
 }
 
 export function getOpenAIKeyForVoice(): string | null {
@@ -139,4 +229,7 @@ export function clearAllAIConfig(): void {
     localStorage.removeItem(STORAGE_KEYS.API_KEY_PREFIX + 'google');
     localStorage.removeItem(STORAGE_KEYS.MODEL_PREFIX + 'openai');
     localStorage.removeItem(STORAGE_KEYS.MODEL_PREFIX + 'google');
+    localStorage.removeItem(STORAGE_KEYS.BASE_URL);
+    localStorage.removeItem(STORAGE_KEYS.CUSTOM_API_KEY);
+    localStorage.removeItem(STORAGE_KEYS.CUSTOM_MODEL);
 }

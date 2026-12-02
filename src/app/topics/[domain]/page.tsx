@@ -1,37 +1,29 @@
 import { Suspense } from 'react';
-import TopicPageClient from './TopicPageClient'; // Import the new client component
-import { LoadingSpinner } from '@/components/ui';
-import { TopicDataProvider } from '@/components';
+import DomainWorkspace from '@/components/topics-workspace/DomainWorkspace';
 
-// Define the expected props structure for the Server Component page
 interface PageProps {
   params: Promise<{ domain: string }>;
 }
 
-// Define a simple loading component
 function LoadingFallback() {
   return (
-    <LoadingSpinner
-      size="xl"
-      color="primary"
-      text="Loading topic..."
-      fullScreen={true}
-    />
+    <div className="flex min-h-[50vh] items-center justify-center p-8">
+      <div className="flex flex-col items-center gap-3 text-paper-muted">
+        <span className="h-6 w-6 animate-spin rounded-full border-2 border-paper-line border-t-paper-ink" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.08em]">
+          Loading workspace
+        </span>
+      </div>
+    </div>
   );
 }
 
-// This is the Server Component - now async
 export default async function Page({ params }: PageProps) {
   const { domain } = await params;
 
-  // AI domain cleanup completed - duplicate topics removed
-  // Users can now access clean AI domain with 538 unique topics
-
   return (
-    <TopicDataProvider>
-      <Suspense fallback={<LoadingFallback />}>
-        <TopicPageClient initialDomain={domain} />
-      </Suspense>
-    </TopicDataProvider>
+    <Suspense fallback={<LoadingFallback />}>
+      <DomainWorkspace key={domain} domain={domain} />
+    </Suspense>
   );
-} 
+}

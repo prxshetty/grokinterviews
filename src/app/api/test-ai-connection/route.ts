@@ -1,6 +1,11 @@
 // API endpoint to test AI connection with user's API key
 import { NextResponse } from 'next/server';
-import { createAIClient, type AIProvider } from '@/utils/ai-client';
+import {
+  aiBaseUrlSchema,
+  createAIClient,
+  createAIClientWithBaseUrl,
+  type AIProvider,
+} from '@/utils/ai-client';
 
 export async function POST(request: Request) {
     let provider: string | undefined;
@@ -8,21 +13,41 @@ export async function POST(request: Request) {
     try {
         const body = await request.json();
         provider = body.provider;
-        const { apiKey } = body;
+        const { apiKey, baseUrl, model } = body;
 
-        if (!provider || !apiKey) {
-            return NextResponse.json({ error: 'Provider and API key required' }, { status: 400 });
+        if (!apiKey) {
+            return NextResponse.json({ error: 'API key required' }, { status: 400 });
         }
 
-        if (provider !== 'openai' && provider !== 'google') {
+        let validatedBaseUrl: string | undefined;
+        if (baseUrl) {
+            const parsed = aiBaseUrlSchema.safeParse(baseUrl);
+            if (!parsed.success) {
+                return NextResponse.json(
+                    { error: parsed.error.issues[0]?.message ?? 'Invalid base URL' },
+                    { status: 400 }
+                );
+            }
+            validatedBaseUrl = parsed.data;
+        }
+
+        if (!validatedBaseUrl && provider !== 'openai' && provider !== 'google') {
             return NextResponse.json({ error: 'Invalid provider' }, { status: 400 });
         }
 
-        const client = createAIClient(provider as AIProvider, apiKey);
+        const client = validatedBaseUrl
+            ? createAIClientWithBaseUrl(validatedBaseUrl, apiKey)
+            : createAIClient(provider as AIProvider, apiKey);
+
+        const modelToTest =
+            model ||
+            (provider === 'google' && !validatedBaseUrl
+                ? 'gemini-2.5-flash-lite'
+                : 'gpt-5-nano-2025-08-07');
 
         // Make a minimal API call to test the connection
         const response = await client.chat.completions.create({
-            model: provider === 'openai' ? 'gpt-5-nano-2025-08-07' : 'gemini-2.5-flash-lite',
+            model: modelToTest,
             messages: [{ role: 'user', content: 'Say "OK"' }],
             max_completion_tokens: 5,
         });

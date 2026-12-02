@@ -91,6 +91,10 @@ A comprehensive, enterprise-grade interview preparation platform featuring **3.6
     http://localhost:3000
     ```
 
+### Visitor badge (optional)
+
+The workspace topbar shows a "visitors today" count sourced from Vercel Web Analytics, which `@vercel/analytics` already collects on the deployed site. To enable it, add a Vercel access token with analytics read access as `VERCEL_ANALYTICS_TOKEN` in the project's environment variables. `VERCEL_PROJECT_ID` and `VERCEL_TEAM_ID` are supplied by Vercel at runtime. The badge stays hidden when the token is not configured, so local development is unaffected.
+
 ## Project Structure
 
 ```

@@ -1,8 +1,10 @@
 import { Metadata } from 'next';
+import TopicsShell from '@/components/topics-workspace/TopicsShell';
 
 export const metadata: Metadata = {
-  title: 'Topics | Grok Interviews',
-  description: 'Explore a wide range of technical interview topics',
+  title: 'Interview Prep',
+  description:
+    'Browse technical interview domains, sections, topics, and questions with a primary resource and streamed answer for every question.',
 };
 
 export default function TopicsLayout({
@@ -10,13 +12,5 @@ export default function TopicsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Removed domain validation logic - it's handled in the [domain] layout
-  // Removed isTopicsLandingPage check as validation is moved
-
-  return (
-    // Removed data-domain attribute from this wrapper div
-    <div> 
-      {children}
-    </div>
-  );
-} 
+  return <TopicsShell>{children}</TopicsShell>;
+}

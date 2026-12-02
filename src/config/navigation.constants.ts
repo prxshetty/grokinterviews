@@ -28,11 +28,5 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     id: 'voice',
     label: 'Voice',
     href: '/voice'
-  },
-
-  {
-    id: 'about',
-    label: 'About',
-    href: '/about'
   }
 ]

@@ -1,0 +1,309 @@
+{
+  "root": "AnswerVisual",
+  "components": {
+    "AnswerVisual": {
+      "signature": "AnswerVisual(items: (FlowSteps | CompareGrid | TagList | ArchDiagram | KeyPoints)[])",
+      "description": "Root container for one visual explanation. Holds one or more visual blocks in reading order."
+    },
+    "FlowSteps": {
+      "signature": "FlowSteps(title: string, steps: FlowStep[])",
+      "description": "Ordered sequence of steps, such as a request lifecycle or algorithm phases."
+    },
+    "FlowStep": {
+      "signature": "FlowStep(label: string, detail: string)",
+      "description": "One step in a process. Keep label and detail to short phrases."
+    },
+    "CompareGrid": {
+      "signature": "CompareGrid(title: string, columns: CompareColumn[])",
+      "description": "Side-by-side comparison of two to four options across short bullet points."
+    },
+    "CompareColumn": {
+      "signature": "CompareColumn(heading: string, items: string[])",
+      "description": "One option in a comparison, with a short list of points for that option."
+    },
+    "TagList": {
+      "signature": "TagList(title: string, tags: string[])",
+      "description": "Group of short keyword labels, for example technologies, traits, or categories."
+    },
+    "ArchDiagram": {
+      "signature": "ArchDiagram(title: string, nodes: string[], flows: string[])",
+      "description": "System architecture sketch: a list of components and a list of short connection descriptions."
+    },
+    "KeyPoints": {
+      "signature": "KeyPoints(title: string, points: string[])",
+      "description": "Short list of key takeaways or reasons, each written as a concise phrase."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Structure",
+      "components": [
+        "AnswerVisual",
+        "KeyPoints",
+        "TagList"
+      ],
+      "notes": [
+        "- Every program must start with `root = AnswerVisual([...])`.",
+        "- Define each child as its own named statement and reference it inside AnswerVisual."
+      ]
+    },
+    {
+      "name": "Process",
+      "components": [
+        "FlowSteps",
+        "FlowStep"
+      ],
+      "notes": [
+        "- Use FlowSteps for ordered phases, request lifecycles, and algorithm walks.",
+        "- Define each FlowStep as its own named statement."
+      ]
+    },
+    {
+      "name": "Comparison",
+      "components": [
+        "CompareGrid",
+        "CompareColumn"
+      ],
+      "notes": [
+        "- Use CompareGrid for options, trade-offs, or pros and cons.",
+        "- Define each CompareColumn as its own named statement."
+      ]
+    },
+    {
+      "name": "Architecture",
+      "components": [
+        "ArchDiagram"
+      ],
+      "notes": [
+        "- Use ArchDiagram for system design: nodes are components, flows are short descriptions of data movement."
+      ]
+    }
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "AnswerVisual": {
+        "$ref": "#/$defs/AnswerVisual"
+      },
+      "FlowSteps": {
+        "$ref": "#/$defs/FlowSteps"
+      },
+      "FlowStep": {
+        "$ref": "#/$defs/FlowStep"
+      },
+      "CompareGrid": {
+        "$ref": "#/$defs/CompareGrid"
+      },
+      "CompareColumn": {
+        "$ref": "#/$defs/CompareColumn"
+      },
+      "TagList": {
+        "$ref": "#/$defs/TagList"
+      },
+      "ArchDiagram": {
+        "$ref": "#/$defs/ArchDiagram"
+      },
+      "KeyPoints": {
+        "$ref": "#/$defs/KeyPoints"
+      }
+    },
+    "required": [
+      "AnswerVisual",
+      "FlowSteps",
+      "FlowStep",
+      "CompareGrid",
+      "CompareColumn",
+      "TagList",
+      "ArchDiagram",
+      "KeyPoints"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "AnswerVisual": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FlowSteps"
+                },
+                {
+                  "$ref": "#/$defs/CompareGrid"
+                },
+                {
+                  "$ref": "#/$defs/TagList"
+                },
+                {
+                  "$ref": "#/$defs/ArchDiagram"
+                },
+                {
+                  "$ref": "#/$defs/KeyPoints"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "id": "AnswerVisual",
+        "description": "Root container for one visual explanation. Holds one or more visual blocks in reading order."
+      },
+      "FlowSteps": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/FlowStep"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "id": "FlowSteps",
+        "description": "Ordered sequence of steps, such as a request lifecycle or algorithm phases."
+      },
+      "FlowStep": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "detail"
+        ],
+        "additionalProperties": false,
+        "id": "FlowStep",
+        "description": "One step in a process. Keep label and detail to short phrases."
+      },
+      "CompareGrid": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CompareColumn"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "columns"
+        ],
+        "additionalProperties": false,
+        "id": "CompareGrid",
+        "description": "Side-by-side comparison of two to four options across short bullet points."
+      },
+      "CompareColumn": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "heading",
+          "items"
+        ],
+        "additionalProperties": false,
+        "id": "CompareColumn",
+        "description": "One option in a comparison, with a short list of points for that option."
+      },
+      "TagList": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "tags"
+        ],
+        "additionalProperties": false,
+        "id": "TagList",
+        "description": "Group of short keyword labels, for example technologies, traits, or categories."
+      },
+      "ArchDiagram": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "nodes",
+          "flows"
+        ],
+        "additionalProperties": false,
+        "id": "ArchDiagram",
+        "description": "System architecture sketch: a list of components and a list of short connection descriptions."
+      },
+      "KeyPoints": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "points"
+        ],
+        "additionalProperties": false,
+        "id": "KeyPoints",
+        "description": "Short list of key takeaways or reasons, each written as a concise phrase."
+      }
+    }
+  }
+}

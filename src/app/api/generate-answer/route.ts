@@ -1,7 +1,12 @@
 // src/app/api/generate-answer/route.ts
 import { NextResponse } from 'next/server';
-import { createAIClient, type AIProvider } from '@/utils/ai-client';
-type AnswerDepth = 'brief' | 'standard' | 'comprehensive';
+import {
+  aiBaseUrlSchema,
+  createAIClient,
+  createAIClientWithBaseUrl,
+  type AIProvider,
+} from '@/utils/ai-client';
+import { getAnswerSystemPrompt, type AnswerDepth } from '@/lib/openui-answer-prompt';
 
 export async function POST(request: Request) {
   const {
@@ -9,6 +14,7 @@ export async function POST(request: Request) {
     questionId,
     apiKey,
     provider,
+    baseUrl,
     modelId,
     preferences: clientPreferences
   } = await request.json();
@@ -24,7 +30,19 @@ export async function POST(request: Request) {
     }, { status: 400 });
   }
 
-  if (provider !== 'openai' && provider !== 'google') {
+  let validatedBaseUrl: string | undefined;
+  if (baseUrl) {
+    const parsed = aiBaseUrlSchema.safeParse(baseUrl);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? 'Invalid base URL' },
+        { status: 400 }
+      );
+    }
+    validatedBaseUrl = parsed.data;
+  }
+
+  if (!validatedBaseUrl && provider !== 'openai' && provider !== 'google') {
     return NextResponse.json({ error: 'Invalid AI provider' }, { status: 400 });
   }
 
@@ -34,11 +52,13 @@ export async function POST(request: Request) {
       include_code: clientPreferences?.include_code_snippets ?? true,
     };
 
-    const client = createAIClient(provider as AIProvider, apiKey);
+    const client = validatedBaseUrl
+      ? createAIClientWithBaseUrl(validatedBaseUrl, apiKey)
+      : createAIClient(provider as AIProvider, apiKey);
 
-    // Pre-flight key validation
+    // Pre-flight key validation for known providers
     try {
-      if (provider === 'openai') {
+      if (!validatedBaseUrl && provider === 'openai') {
         await client.models.list();
       } else if (provider === 'google') {
         // no lightweight validation endpoint
@@ -63,7 +83,7 @@ export async function POST(request: Request) {
       throw validationError;
     }
 
-    const systemPromptContent = "You are a helpful AI assistant specialized in providing clear, accurate answers to technical interview questions. Always respond in well-formatted Markdown.";
+    const systemPromptContent = getAnswerSystemPrompt(preferences.depth);
     const userMessageSegments = [
       `Please answer the following interview question using Markdown format:`,
       `"${questionText}"`,
@@ -85,9 +105,15 @@ export async function POST(request: Request) {
 
     userMessageSegments.push(`\n**Instruction:** ${depthInstruction}`);
 
+    if (preferences.depth === 'comprehensive') {
+      userMessageSegments.push(
+        'Structure the answer in clear steps. Add a fenced openui-lang visual after each step where a diagram, comparison, flow, tags, or key points would make the explanation clearer.'
+      );
+    }
+
     const finalUserMessage = userMessageSegments.join('\\n');
     const maxTokens = 16384;
-    const isOpenAIModel = provider === 'openai';
+    const isOpenAIModel = !validatedBaseUrl && provider === 'openai';
 
     const requestOptions: any = {
       messages: [

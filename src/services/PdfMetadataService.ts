@@ -277,8 +277,16 @@ class PdfMetadataService {
     const filename = this.extractFilenameFromUrl(url);
     return {
       title: cleanTitle(filename || 'PDF Document'),
-      directPdfUrl: url,
+      directPdfUrl: this.normalizeDirectPdfUrl(url),
     };
+  }
+
+  private normalizeDirectPdfUrl(url: string): string {
+    const arxiv = url.match(/^https?:\/\/(?:www\.)?arxiv\.org\/abs\/([^?#]+)/i);
+    if (arxiv?.[1]) {
+      return `https://arxiv.org/pdf/${arxiv[1]}`;
+    }
+    return url;
   }
 
   /**

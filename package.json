@@ -10,6 +10,7 @@
     "analyze": "ANALYZE=true next build",
     "build:analyze": "npm run analyze",
     "type-check": "tsc --noEmit",
+    "openui:spec": "openui generate src/lib/openui-answer-library.tsx --spec --out src/lib/openui-answer-library.spec.json --no-interactive",
     "perf:lighthouse": "lighthouse http://localhost:3000 --output=json --output-path=./lighthouse-report.json",
     "perf:bundle-size": "npx bundlesize",
     "vapi:disable-incoming": "node scripts/disable-incoming-calls.js",
@@ -21,6 +22,9 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@google/generative-ai": "^0.24.1",
+    "@mozilla/readability": "^0.6.0",
+    "@openuidev/lang-core": "^1.2.0",
+    "@openuidev/react-lang": "^1.2.0",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -46,6 +50,7 @@
     "canvas-confetti": "^1.9.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dompurify": "^3.5.1",
     "dotenv": "^17.2.0",
     "framer-motion": "^12.23.12",
     "jsdom": "^26.1.0",
@@ -74,6 +79,7 @@
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.965.0",
     "@eslint/eslintrc": "^3",
+    "@openuidev/cli": "^0.6.3",
     "@types/node": "^20.19.0",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
@@ -84,5 +90,6 @@
     "tsx": "^4.21.0",
     "typescript": "^5.8.3",
     "webpack-bundle-analyzer": "^4.10.2"
-  }
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }

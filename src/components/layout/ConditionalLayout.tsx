@@ -14,9 +14,10 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
 
   // Check if current page is privacy or terms
   const isLegalPage = pathname === '/privacy' || pathname === '/terms';
+  const isTopicsPage = pathname?.startsWith('/topics');
 
-  // For legal pages, render children without navigation, footer, and aurora background
-  if (isLegalPage) {
+  // Legal and topics pages own their shell; no global navigation, footer, or aurora.
+  if (isLegalPage || isTopicsPage) {
     return (
       <div className="flex flex-col min-h-[100dvh] w-full relative bg-background">
         <div className="flex-1 w-full">
