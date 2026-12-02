@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { Github, Menu, Search, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Github, Menu, Search } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import SettingsMenu from './SettingsMenu';
 import { useTopicsShell } from './TopicsShell';
@@ -25,19 +25,11 @@ export default function TopicsTopbar() {
   const pathname = usePathname();
   const { filterQuery, setFilterQuery, setNavOpen } = useTopicsShell();
   const desktopSearchRef = useRef<HTMLInputElement>(null);
-  const mobileSearchRef = useRef<HTMLInputElement>(null);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const isWorkspace = Boolean(
     pathname === '/topics' || pathname?.startsWith('/topics/')
   );
   const searchPlaceholder = 'Search sections & topics...';
-
-  useEffect(() => {
-    if (mobileSearchOpen) {
-      mobileSearchRef.current?.focus();
-    }
-  }, [mobileSearchOpen]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -46,18 +38,16 @@ export default function TopicsTopbar() {
         if (window.matchMedia('(min-width: 768px)').matches) {
           desktopSearchRef.current?.focus();
         } else {
-          setMobileSearchOpen(true);
+          setNavOpen(true);
         }
       }
       if (event.key === 'Escape') {
-        setMobileSearchOpen(false);
         desktopSearchRef.current?.blur();
-        mobileSearchRef.current?.blur();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [setNavOpen]);
 
   const openNav = () => {
     setNavOpen(true);
@@ -109,20 +99,6 @@ export default function TopicsTopbar() {
             </span>
           </label>
 
-          <button
-            type="button"
-            onClick={() => setMobileSearchOpen((open) => !open)}
-            className="flex h-9 w-9 items-center justify-center rounded-control border border-paper-line bg-paper-panel text-paper-muted transition-colors hover:text-paper-ink active:scale-[0.97] md:hidden"
-            aria-label={mobileSearchOpen ? 'Close search' : 'Open search'}
-            aria-expanded={mobileSearchOpen}
-          >
-            {mobileSearchOpen ? (
-              <X className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Search className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-
           <SettingsMenu />
 
           <Link
@@ -148,26 +124,6 @@ export default function TopicsTopbar() {
           </Link>
         </div>
       </header>
-
-      {mobileSearchOpen && (
-        <div className="border-t border-paper-line px-3 pb-3 pt-2 md:hidden">
-          <label className="relative flex items-center">
-            <Search
-              className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-paper-muted"
-              aria-hidden="true"
-            />
-            <input
-              ref={mobileSearchRef}
-              value={filterQuery}
-              onChange={(event) => setFilterQuery(event.target.value)}
-              placeholder={searchPlaceholder}
-              aria-label="Search domains, sections, and topics"
-              className="h-10 w-full rounded-control border border-paper-line bg-paper-sheet pl-8 pr-3 font-mono text-base text-paper-ink outline-none placeholder:text-paper-muted"
-            />
-          </label>
-        </div>
-      )}
-
     </div>
   );
 }

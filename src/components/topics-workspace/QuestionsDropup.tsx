@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { X } from 'lucide-react';
-import FilterMenu, { type FilterMenuOption } from './FilterMenu';
 import QuestionListPanel from './QuestionListPanel';
+import { DIFFICULTY_THEME } from './difficultyTheme';
 import type {
   DifficultyFilter,
   WorkspaceQuestion,
@@ -23,6 +23,12 @@ const DIFFICULTY_LABELS: Record<DifficultyFilter, string> = {
   beginner: 'Beginner',
   intermediate: 'Intermediate',
   advanced: 'Advanced',
+};
+
+const DIFFICULTY_LETTERS: Record<DifficultyFilter, string> = {
+  beginner: 'B',
+  intermediate: 'I',
+  advanced: 'A',
 };
 
 export default function QuestionsDropup({
@@ -64,30 +70,39 @@ export default function QuestionsDropup({
     return next;
   }, [workspace.allQuestions]);
 
-  const filterOptions: FilterMenuOption<DifficultyFilter | null>[] = useMemo(
-    () => [
-      { value: null, label: 'All', count: workspace.allQuestions.length },
-      ...DIFFICULTIES.map((difficulty) => ({
-        value: difficulty,
-        label: DIFFICULTY_LABELS[difficulty],
-        count: counts[difficulty] ?? 0,
-      })),
-    ],
-    [counts, workspace.allQuestions.length]
-  );
-
   return (
     <div ref={rootRef}>
       {open && (
-        <div className="absolute inset-x-0 bottom-full z-30 flex max-h-[min(60vh,420px)] flex-col rounded-t-paper border border-b-0 border-paper-line bg-paper-panel shadow-paper-pop">
-          <div className="flex items-center justify-end gap-1 px-3 pb-1 pt-2">
-            <FilterMenu
-              label="Filter questions"
-              options={filterOptions}
-              value={workspace.difficulty}
-              onChange={workspace.setDifficulty}
-              side="bottom"
-            />
+        <div className="absolute -left-px -right-px bottom-full z-30 flex max-h-[min(60vh,420px)] flex-col rounded-t-paper border border-b-0 border-paper-line bg-paper-panel">
+          <div className="flex items-center gap-1 px-3 pb-1 pt-2">
+            <span className="mr-auto font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
+              Questions
+            </span>
+            {DIFFICULTIES.map((difficulty) => {
+              const active = workspace.difficulty === difficulty;
+              const theme = DIFFICULTY_THEME[difficulty];
+              return (
+                <span key={difficulty} className="group relative">
+                  <button
+                    type="button"
+                    onClick={() => workspace.setDifficulty(active ? null : difficulty)}
+                    aria-pressed={active}
+                    aria-label={DIFFICULTY_LABELS[difficulty]}
+                    className={`flex h-6 w-6 items-center justify-center rounded-control border font-mono text-[9px] font-bold transition-[border-color,opacity,transform] hover:opacity-90 active:scale-[0.98] ${theme.filter} ${
+                      active ? theme.filterActive : ''
+                    }`}
+                  >
+                    {DIFFICULTY_LETTERS[difficulty]}
+                  </button>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-40 mb-1 -translate-x-1/2 whitespace-nowrap rounded-control border border-paper-line bg-paper-panel px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink opacity-0 shadow-paper-pop transition-opacity group-hover:opacity-100"
+                  >
+                    {DIFFICULTY_LABELS[difficulty]} · {counts[difficulty] ?? 0}
+                  </span>
+                </span>
+              );
+            })}
             <button
               type="button"
               onClick={() => onOpenChange(false)}

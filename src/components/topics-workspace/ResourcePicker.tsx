@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useId } from 'react';
 import {
   Check,
   ExternalLink,
@@ -11,7 +12,6 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TYPE_DISPLAY_INFO, type Resource } from '@/types/resources.types';
-import FilterMenu from './FilterMenu';
 import type { ResourceTab } from './useQuestionResourceSelection';
 
 interface ResourcePickerProps {
@@ -25,6 +25,8 @@ interface ResourcePickerProps {
   onSelectType: (type: string) => void;
   onSelectResource: (resource: Resource) => void;
   onRetry: () => void;
+  /** Renders flush inside a parent card instead of as a floating bar + popover. */
+  embedded?: boolean;
 }
 
 export default function ResourcePicker({
@@ -38,7 +40,9 @@ export default function ResourcePicker({
   onSelectType,
   onSelectResource,
   onRetry,
+  embedded = false,
 }: ResourcePickerProps) {
+  const listId = useId();
   const activeTab = tabs.find((tab) => tab.type === activeType) ?? tabs[0] ?? null;
   const primaryResource =
     activeTab?.resources.find((resource) => resource.id === selectedResourceId) ??
@@ -70,32 +74,64 @@ export default function ResourcePicker({
 
   return (
     <section
-      className="flex flex-col rounded-paper border border-paper-line bg-paper-panel p-2"
+      className={cn(
+        'flex flex-col bg-paper-panel p-2',
+        embedded
+          ? expanded && 'min-h-0 flex-1 p-0'
+          : 'relative rounded-paper border border-paper-line'
+      )}
       aria-label="Resources"
     >
       {expanded && (
         <div
-          id="resource-list"
-          className="absolute bottom-full left-0 right-0 z-20 mb-2 flex max-h-[min(45vh,360px)] flex-col overflow-hidden rounded-paper border border-paper-line bg-paper-panel shadow-paper-pop"
+          id={listId}
+          className={cn(
+            'flex flex-col rounded-paper border border-paper-line bg-paper-panel shadow-paper-pop',
+            embedded
+              ? 'mb-0 min-h-0 flex-1 overflow-hidden rounded-none border-x-0 border-t-0'
+              : 'absolute bottom-full left-0 right-0 z-20 mb-2 max-h-[min(45vh,360px)]'
+          )}
         >
           {tabs.length > 0 && (
-            <div className="flex items-center justify-between gap-2 border-b border-paper-line px-2 py-1.5">
+            <div className="flex items-center justify-between gap-2 px-2 py-1.5">
               <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
                 Resources
               </span>
-              <FilterMenu
-                label="Filter resources by type"
-                options={tabs.map((tab) => ({
-                  value: tab.type,
-                  label: tab.title,
-                  count: tab.resources.length,
-                }))}
-                value={activeTab?.type ?? null}
-                onChange={(type) => {
-                  if (type) onSelectType(type);
-                }}
-                indicateActive={false}
-              />
+              <div className="flex items-center gap-1">
+                {tabs.map((tab) => {
+                  const Icon = tab.Icon ?? ExternalLink;
+                  const active = tab.type === activeTab?.type;
+                  return (
+                    <span key={tab.type} className="group relative">
+                      <button
+                        type="button"
+                        onClick={() => onSelectType(tab.type)}
+                        aria-pressed={active}
+                        aria-label={tab.title}
+                        className={cn(
+                          'flex h-6 w-6 items-center justify-center rounded-control border transition-colors active:scale-[0.98]',
+                          active
+                            ? 'border-transparent bg-paper-accent text-paper-accent-ink'
+                            : 'border-paper-line text-paper-muted hover:border-paper-line-strong hover:text-paper-ink'
+                        )}
+                      >
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <span
+                        role="tooltip"
+                        className={cn(
+                          'pointer-events-none absolute z-40 whitespace-nowrap rounded-control border border-paper-line bg-paper-panel px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink opacity-0 shadow-paper-pop transition-opacity group-hover:opacity-100',
+                          embedded
+                            ? 'right-0 top-full mt-1'
+                            : 'bottom-full left-1/2 mb-1 -translate-x-1/2'
+                        )}
+                      >
+                        {tab.title}
+                      </span>
+                    </span>
+                  );
+                })}
+              </div>
             </div>
           )}
           <div className="paper-scroll auto-hide-scrollbar min-h-0 overflow-y-auto p-2">
@@ -165,12 +201,12 @@ export default function ResourcePicker({
         </div>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className={cn('flex items-center gap-2', embedded && expanded && 'px-2 py-2')}>
         <button
           type="button"
           onClick={onToggleExpanded}
           aria-expanded={expanded}
-          aria-controls="resource-list"
+          aria-controls={listId}
           className="group flex min-w-0 flex-1 items-center gap-2 text-left"
         >
           <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-paper-line bg-paper-sheet text-paper-muted">
@@ -217,6 +253,16 @@ export default function ResourcePicker({
           <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
 
+        {embedded && primaryResource?.url ? (
+          <a
+            href={primaryResource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-6 flex-shrink-0 items-center rounded-control border border-paper-line bg-paper-accent px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink shadow-paper-pop transition-[transform,box-shadow] hover:-translate-y-0.5 hover:border-paper-line-strong active:scale-[0.98]"
+          >
+            Open
+          </a>
+        ) : null}
       </div>
     </section>
   );

@@ -11,7 +11,7 @@ export default function VisitorBadge() {
 
   return (
     <span
-      className="fixed bottom-3 left-3 z-40 flex h-8 items-center gap-2 rounded-control border border-paper-line bg-paper-panel px-2.5 shadow-paper-pop"
+      className="fixed bottom-3 left-3 z-40 hidden h-8 items-center gap-2 rounded-control border border-paper-line bg-paper-panel px-2.5 shadow-paper-pop xl:flex"
       title={label}
       aria-label={label}
     >

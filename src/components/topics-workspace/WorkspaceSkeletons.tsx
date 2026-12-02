@@ -35,10 +35,10 @@ export function AnswerSkeleton({ loading = false }: { loading?: boolean }) {
   return (
     <section
       id="answer-panel"
-      className="flex flex-col rounded-paper border border-paper-line bg-paper-panel p-2 scroll-mt-4 lg:min-h-0 lg:flex-1 lg:scroll-mt-24"
+      className="flex min-h-0 flex-1 flex-col rounded-paper border border-paper-line bg-paper-panel p-2"
       aria-label="Answer"
     >
-      <div className="flex h-[min(52vh,520px)] min-h-[240px] flex-col overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <WorkspacePlaceholder
           loading={loading}
           title={loading ? 'Loading questions' : 'No answer generated'}

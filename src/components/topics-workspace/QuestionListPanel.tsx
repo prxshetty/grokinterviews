@@ -17,7 +17,7 @@ export default function QuestionListPanel({
 }: QuestionListPanelProps) {
   const groups = useMemo(() => {
     const map = new Map<number, { id: number; name: string; questions: WorkspaceQuestion[] }>();
-    for (const question of workspace.questions) {
+    for (const question of workspace.filteredQuestions) {
       const category = question.categories;
       const group = map.get(category.id);
       if (group) {
@@ -31,9 +31,9 @@ export default function QuestionListPanel({
       }
     }
     return Array.from(map.values());
-  }, [workspace.questions]);
+  }, [workspace.filteredQuestions]);
 
-  if (workspace.questions.length === 0) {
+  if (workspace.filteredQuestions.length === 0) {
     return (
       <p className="py-6 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-paper-muted">
         No matching questions
@@ -53,7 +53,7 @@ export default function QuestionListPanel({
 
           <ul className="flex flex-col gap-1">
             {group.questions.map((question) => {
-              const index = workspace.questions.findIndex(
+              const index = workspace.filteredQuestions.findIndex(
                 (item) => item.id === question.id
               );
               const active = workspace.selectedQuestion?.id === question.id;
@@ -84,13 +84,12 @@ export default function QuestionListPanel({
                         index + 1
                       )}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="line-clamp-3 block font-sans text-[11px] font-medium leading-4">
-                        {question.question_text}
-                      </span>
+                    <span className="min-w-0 flex-1 font-sans text-[11px] font-medium leading-4">
+                      {question.question_text}{' '}
                       <DifficultyBadge
                         difficulty={question.difficulty}
-                        className="mt-1"
+                        size="sm"
+                        className="ml-1 align-middle"
                       />
                     </span>
                   </button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import {
   AlertCircle,
@@ -33,6 +33,10 @@ interface PrimaryResourceStageProps {
   emptyTitle?: string | undefined;
   emptyDescription?: string | undefined;
   onRetry: () => void;
+  /** Optional extra footer rendered inside the resource card (mobile picker). */
+  footer?: ReactNode;
+  /** When the embedded footer's list is open, the preview yields its space. */
+  footerExpanded?: boolean;
 }
 
 export default function PrimaryResourceStage({
@@ -43,6 +47,8 @@ export default function PrimaryResourceStage({
   emptyTitle,
   emptyDescription,
   onRetry,
+  footer,
+  footerExpanded = false,
 }: PrimaryResourceStageProps) {
   const resourceId = primaryResource?.id ?? null;
   const resourceUrl = primaryResource?.url ?? null;
@@ -110,6 +116,7 @@ export default function PrimaryResourceStage({
         <div
           className={cn(
             'relative flex flex-1 items-center justify-center bg-paper-panel',
+            footerExpanded ? 'hidden lg:flex' : 'flex',
             primaryResource || loading
               ? 'min-h-[220px] sm:min-h-[320px] lg:min-h-[360px]'
               : 'min-h-[180px] sm:min-h-[220px]'
@@ -168,11 +175,13 @@ export default function PrimaryResourceStage({
               </span>
             </div>
           ) : primaryResource && showPdf && inlinePdfUrl ? (
-            <iframe
-              src={inlinePdfUrl}
-              title={primaryResource.title ?? 'PDF document'}
-              className="h-full min-h-[320px] w-full border-0 bg-white"
-            />
+            <div className="absolute inset-0">
+              <iframe
+                src={inlinePdfUrl}
+                title={primaryResource.title ?? 'PDF document'}
+                className="h-full w-full border-0 bg-white"
+              />
+            </div>
           ) : primaryResource && type === 'website' && websiteReader.loading ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-paper-muted">
               <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
@@ -235,7 +244,12 @@ export default function PrimaryResourceStage({
         </div>
 
         {primaryResource && (
-          <div className="flex flex-col gap-2 border-t border-paper-line bg-paper-sheet p-2.5 sm:flex-row sm:items-start sm:justify-between">
+          <div
+            className={cn(
+              'flex-col gap-2 border-t border-paper-line bg-paper-sheet p-2.5 sm:flex-row sm:items-start sm:justify-between',
+              footer ? 'hidden lg:flex' : 'flex'
+            )}
+          >
             <div className="min-w-0 flex-1">
               <h2
                 className="line-clamp-1 font-sans text-base font-semibold leading-snug text-paper-ink sm:text-lg"
@@ -262,6 +276,17 @@ export default function PrimaryResourceStage({
             )}
           </div>
         )}
+
+        {footer ? (
+          <div
+            className={cn(
+              'border-t border-paper-line bg-paper-panel lg:hidden',
+              footerExpanded && 'flex min-h-0 flex-1 flex-col max-lg:border-t-0'
+            )}
+          >
+            {footer}
+          </div>
+        ) : null}
       </div>
     </section>
   );

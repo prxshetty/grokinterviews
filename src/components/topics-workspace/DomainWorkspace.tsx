@@ -13,7 +13,11 @@ import { useResources } from '@/hooks/data/useResources';
 import styles from './topics-workspace.module.css';
 import WorkspaceSidebar from './WorkspaceSidebar';
 import WorkspaceMain from './WorkspaceMain';
+import QuestionDock from './QuestionDock';
 import QuestionRail from './QuestionRail';
+import ResourcePicker from './ResourcePicker';
+import MobileViewToggle, { type MobileView } from './MobileViewToggle';
+import { ResourceSkeleton } from './WorkspaceSkeletons';
 import { useWorkspace } from './useWorkspace';
 import { useQuestionResourceSelection } from './useQuestionResourceSelection';
 
@@ -37,6 +41,8 @@ export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
   const [defaultRailWidth, setDefaultRailWidth] = useState(FALLBACK_SIDEBAR_WIDTH);
   const [railHydrated, setRailHydrated] = useState(false);
   const [isDraggingRail, setIsDraggingRail] = useState(false);
+  const [mobileView, setMobileView] = useState<MobileView>('resource');
+  const [resourcesExpanded, setResourcesExpanded] = useState(false);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const railSlotRef = useRef<HTMLDivElement>(null);
 
@@ -121,6 +127,10 @@ export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
   );
 
   useEffect(() => {
+    setResourcesExpanded(false);
+  }, [questionId]);
+
+  useEffect(() => {
     const shell = document.querySelector('.topics-surface');
     const scroller = Array.from(shell?.children ?? []).find((element) =>
       element.classList.contains('paper-scroll')
@@ -128,10 +138,24 @@ export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
     scroller?.scrollTo({ top: 0, behavior: 'auto' });
   }, [workspace.activeSectionId, workspace.activeTopicId]);
 
+  const resourcePickerProps = {
+    tabs: resourceSelection.tabs,
+    activeType: resourceSelection.activeType,
+    selectedResourceId: resourceSelection.selectedResourceId,
+    loading: resources.loading,
+    error: resources.error,
+    expanded: resourcesExpanded,
+    onToggleExpanded: () => setResourcesExpanded((value) => !value),
+    onSelectType: resourceSelection.setType,
+    onSelectResource: resourceSelection.selectResource,
+    onRetry: resources.refetch,
+  };
+
   return (
     <div
       ref={workspaceRef}
       className={styles.workspace}
+      data-mobile-view={mobileView}
       style={
         railWidth === null
           ? undefined
@@ -155,12 +179,26 @@ export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
         className={styles.sidebar ?? undefined}
       />
 
+      <div className={`${styles.viewTabs} lg:hidden`}>
+        <MobileViewToggle value={mobileView} onChange={setMobileView} />
+      </div>
+
       <div className={styles.main}>
         <WorkspaceMain
           workspace={workspace}
           resources={resources}
           resourceSelection={resourceSelection}
+          resourceFooter={
+            workspace.selectedQuestion ? (
+              <ResourcePicker {...resourcePickerProps} embedded />
+            ) : undefined
+          }
+          resourceFooterExpanded={resourcesExpanded}
         />
+      </div>
+
+      <div className={styles.questionDock}>
+        <QuestionDock workspace={workspace} />
       </div>
 
       <div ref={railSlotRef} className={styles.railSlot}>
@@ -181,11 +219,18 @@ export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
           onKeyDown={handleRailKeyDown}
           onDoubleClick={() => setRailWidth(null)}
         />
-        <QuestionRail
-          workspace={workspace}
-          resources={resources}
-          resourceSelection={resourceSelection}
-        />
+
+        <div className={styles.answerSlot}>
+          <QuestionRail workspace={workspace} />
+        </div>
+
+        <div className={styles.resourceDock}>
+          {workspace.selectedQuestion ? (
+            <ResourcePicker {...resourcePickerProps} />
+          ) : (
+            <ResourceSkeleton loading={workspace.topicLoading || resources.loading} />
+          )}
+        </div>
       </div>
     </div>
   );

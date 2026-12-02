@@ -58,6 +58,7 @@ export interface WorkspaceState {
   topicError: string | null;
   allQuestions: WorkspaceQuestion[];
   questions: WorkspaceQuestion[];
+  filteredQuestions: WorkspaceQuestion[];
   difficulty: DifficultyFilter | null;
   selectedQuestion: WorkspaceQuestion | null;
   selectedIndex: number;
@@ -280,7 +281,7 @@ export function useWorkspace(domain: string): WorkspaceState {
     ? (difficultyParam as DifficultyFilter)
     : null;
 
-  const questions = useMemo(
+  const filteredQuestions = useMemo(
     () =>
       difficulty
         ? allQuestions.filter(
@@ -298,12 +299,12 @@ export function useWorkspace(domain: string): WorkspaceState {
   }, [searchParams]);
 
   const selectedQuestion = useMemo(
-    () => questions.find((question) => question.id === selectedQuestionId) ?? null,
-    [questions, selectedQuestionId]
+    () => allQuestions.find((question) => question.id === selectedQuestionId) ?? null,
+    [allQuestions, selectedQuestionId]
   );
 
   const selectedIndex = selectedQuestion
-    ? questions.findIndex((question) => question.id === selectedQuestion.id)
+    ? allQuestions.findIndex((question) => question.id === selectedQuestion.id)
     : -1;
 
   const selectedTopicNumericId = useMemo(() => {
@@ -368,30 +369,30 @@ export function useWorkspace(domain: string): WorkspaceState {
   );
 
   const autoSelectQuestion = useCallback(() => {
-    if (!activeTopic || topicLoadingFor || questions.length === 0) return;
+    if (!activeTopic || topicLoadingFor || allQuestions.length === 0) return;
     if (selectedQuestion) return;
-    selectQuestion(questions[0]!, 'replace');
-  }, [activeTopic, questions, selectQuestion, selectedQuestion, topicLoadingFor]);
+    selectQuestion(allQuestions[0]!, 'replace');
+  }, [activeTopic, allQuestions, selectQuestion, selectedQuestion, topicLoadingFor]);
 
   useEffect(() => {
     autoSelectQuestion();
   }, [autoSelectQuestion]);
 
   const nextQuestion = useCallback(() => {
-    if (questions.length === 0) return;
+    if (allQuestions.length === 0) return;
     const nextIndex = selectedIndex < 0 ? 0 : selectedIndex + 1;
-    if (nextIndex < questions.length) {
-      selectQuestion(questions[nextIndex]!);
+    if (nextIndex < allQuestions.length) {
+      selectQuestion(allQuestions[nextIndex]!);
     }
-  }, [questions, selectQuestion, selectedIndex]);
+  }, [allQuestions, selectQuestion, selectedIndex]);
 
   const previousQuestion = useCallback(() => {
-    if (questions.length === 0) return;
+    if (allQuestions.length === 0) return;
     const nextIndex = selectedIndex < 0 ? 0 : selectedIndex - 1;
     if (nextIndex >= 0) {
-      selectQuestion(questions[nextIndex]!);
+      selectQuestion(allQuestions[nextIndex]!);
     }
-  }, [questions, selectQuestion, selectedIndex]);
+  }, [allQuestions, selectQuestion, selectedIndex]);
 
   const setDifficulty = useCallback(
     (nextDifficulty: DifficultyFilter | null) => {
@@ -423,7 +424,8 @@ export function useWorkspace(domain: string): WorkspaceState {
     topicLoading: topicLoadingFor === activeTopicId && topicLoadingFor !== null,
     topicError,
     allQuestions,
-    questions,
+    questions: allQuestions,
+    filteredQuestions,
     difficulty,
     selectedQuestion,
     selectedIndex,

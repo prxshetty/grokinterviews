@@ -3,6 +3,7 @@
   --rail-width: var(--sidebar-width);
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--rail-width);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 8px;
   width: 100%;
   flex: 1 1 auto;
@@ -12,6 +13,8 @@
 }
 
 .sidebar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -19,26 +22,43 @@
 }
 
 .main {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
+}
+
+.questionDock {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.viewTabs {
+  min-width: 0;
 }
 
 .railSlot {
   position: relative;
+  grid-column: 3;
+  grid-row: 1 / span 2;
   display: flex;
   min-height: 0;
   flex-direction: column;
+  gap: 8px;
 }
 
-.rail {
+.answerSlot {
   display: flex;
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 8px;
-  overflow: hidden;
+}
+
+.resourceDock {
+  flex-shrink: 0;
 }
 
 .railResizeHandle {
@@ -85,19 +105,64 @@
   .sidebar {
     display: none;
   }
+
+  .main,
+  .questionDock {
+    grid-column: 1;
+  }
+
+  .railSlot {
+    grid-column: 2;
+  }
 }
 
 @media (max-width: 1023px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
-    flex: none;
-    height: auto;
-    padding: 10px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    padding: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    overflow: hidden;
   }
 
-  .main,
-  .rail {
-    overflow: visible;
+  .viewTabs {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .main {
+    grid-column: 1;
+    grid-row: 2;
+    overflow: hidden;
+  }
+
+  /* Flatten the rail so the answer and resource panels become direct grid
+     children and can swap places with the resource preview. */
+  .railSlot {
+    display: contents;
+  }
+
+  .answerSlot {
+    grid-column: 1;
+    grid-row: 2;
+    overflow: hidden;
+  }
+
+  .resourceDock {
+    display: none;
+  }
+
+  .questionDock {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .workspace[data-mobile-view='answer'] .main,
+  .workspace[data-mobile-view='resource'] .answerSlot {
+    display: none;
   }
 
   .railResizeHandle {

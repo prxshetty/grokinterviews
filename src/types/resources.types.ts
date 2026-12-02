@@ -3,7 +3,15 @@
  * Centralized location for all resource types, configurations, and helper functions
  */
 
-import { ExternalLink, Video, FileText, Globe, BookOpen, Image as ImageIcon } from 'lucide-react';
+import {
+  ExternalLink,
+  Video,
+  FileText,
+  Globe,
+  BookOpen,
+  Image as ImageIcon,
+  ScrollText,
+} from 'lucide-react';
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -53,10 +61,10 @@ export const TYPE_DISPLAY_INFO: Record<string, { Icon: React.ElementType; title:
   video: { Icon: Video, title: 'Videos' },
   youtube: { Icon: Video, title: 'Videos' },
   pdf: { Icon: FileText, title: 'PDFs' },
-  paper: { Icon: FileText, title: 'Papers' },
+  paper: { Icon: ScrollText, title: 'Research' },
   website: { Icon: Globe, title: 'Websites' },
   book: { Icon: BookOpen, title: 'Books' },
-  image: { Icon: ImageIcon, title: 'Illustrations' },
+  image: { Icon: ImageIcon, title: 'Images' },
   other: { Icon: ExternalLink, title: 'Other' },
 } as const;
 

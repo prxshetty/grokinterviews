@@ -6,7 +6,7 @@
       "description": "Root container for one visual explanation. Holds one or more visual blocks in reading order."
     },
     "FlowSteps": {
-      "signature": "FlowSteps(title: string, steps: FlowStep[])",
+      "signature": "FlowSteps(title: string, steps: (FlowStep | {id?: string, label: string, detail?: string, text?: string})[])",
       "description": "Ordered sequence of steps, such as a request lifecycle or algorithm phases."
     },
     "FlowStep": {
@@ -14,7 +14,7 @@
       "description": "One step in a process. Keep label and detail to short phrases."
     },
     "CompareGrid": {
-      "signature": "CompareGrid(title: string, columns: CompareColumn[])",
+      "signature": "CompareGrid(title: string, columns: (CompareColumn | {id?: string, heading?: string, label?: string, title?: string, items: string[]})[])",
       "description": "Side-by-side comparison of two to four options across short bullet points."
     },
     "CompareColumn": {
@@ -162,7 +162,32 @@
           "steps": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/FlowStep"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FlowStep"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
             }
           }
         },
@@ -201,7 +226,38 @@
           "columns": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/CompareColumn"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CompareColumn"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "heading": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
             }
           }
         },

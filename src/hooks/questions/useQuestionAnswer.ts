@@ -13,6 +13,8 @@ interface UseQuestionAnswerProps {
   hasPredefinedAnswer: boolean;
   predefinedAnswer: string | undefined | null;
   canGenerate?: boolean;
+  /** When false, answers are only generated on explicit request. */
+  autoGenerate?: boolean;
 }
 
 interface UseQuestionAnswerReturn {
@@ -20,6 +22,7 @@ interface UseQuestionAnswerReturn {
   generatedAnswer: string | null;
   error: string | null;
   retryGeneration: () => void;
+  generateAnswer: (force?: boolean) => void;
 }
 
 export function useQuestionAnswer({
@@ -32,7 +35,8 @@ export function useQuestionAnswer({
   isViewed,
   hasPredefinedAnswer,
   predefinedAnswer,
-  canGenerate = true
+  canGenerate = true,
+  autoGenerate = true
 }: UseQuestionAnswerProps): UseQuestionAnswerReturn {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedAnswer, setGeneratedAnswer] = useState<string | null>(null);
@@ -55,9 +59,10 @@ export function useQuestionAnswer({
     }
   }, [error, domain, retryCount]);
 
-  const generateAnswer = useCallback(async () => {
+  const generateAnswer = useCallback(async (force = false) => {
     // Prevent duplicate calls
-    if (isGenerating || generatedAnswer || generationAttemptedRef.current) return;
+    if (isGenerating || generationAttemptedRef.current) return;
+    if (generatedAnswer && !force) return;
     generationAttemptedRef.current = true;
 
     const aiConfig = getAIConfig();
@@ -176,15 +181,15 @@ export function useQuestionAnswer({
       console.log(`Retry count: ${newCount}`);
       return newCount;
     });
-    generateAnswer();
+    generateAnswer(true);
   };
 
   // Auto-generate answer when conditions are met
   useEffect(() => {
-    if (canGenerate && isOpen && isViewed && !hasPredefinedAnswer && !generatedAnswer && !isGenerating && !error) {
+    if (autoGenerate && canGenerate && isOpen && isViewed && !hasPredefinedAnswer && !generatedAnswer && !isGenerating && !error) {
       generateAnswer();
     }
-  }, [canGenerate, isOpen, isViewed, hasPredefinedAnswer, generatedAnswer, isGenerating, error, generateAnswer]);
+  }, [autoGenerate, canGenerate, isOpen, isViewed, hasPredefinedAnswer, generatedAnswer, isGenerating, error, generateAnswer]);
 
   // Reset generation state only on a real question change. StrictMode replays
   // mount effects, so comparing the id avoids clearing a fresh config error.
@@ -201,6 +206,7 @@ export function useQuestionAnswer({
     isGenerating,
     generatedAnswer,
     error,
-    retryGeneration
+    retryGeneration,
+    generateAnswer
   };
 }

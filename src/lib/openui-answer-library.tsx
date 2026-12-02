@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { createLibrary, defineComponent } from '@openuidev/react-lang';
 import { z } from 'zod/v4';
 import { Check } from 'lucide-react';
@@ -14,6 +15,22 @@ const panelClass = 'rounded-control border border-paper-line bg-paper-panel p-3'
 const bodyClass = 'text-[11px] leading-relaxed text-paper-ink';
 const mutedClass = 'text-[11px] leading-relaxed text-paper-muted';
 
+const isElementNode = (value: unknown): value is { type: 'element' } =>
+  typeof value === 'object' &&
+  value !== null &&
+  'type' in value &&
+  (value as { type?: unknown }).type === 'element';
+
+function FlowStepRow({ label, detail }: { label: string; detail?: string | undefined }) {
+  return (
+    <li className="relative pl-6 pb-3 last:pb-0">
+      <span className="absolute left-0 top-1 h-2 w-2 rounded-full border border-paper-accent bg-paper-sheet" />
+      <div className={`${bodyClass} font-semibold`}>{label}</div>
+      {detail ? <div className={mutedClass}>{detail}</div> : null}
+    </li>
+  );
+}
+
 const FlowStep = defineComponent({
   name: 'FlowStep',
   description: 'One step in a process. Keep label and detail to short phrases.',
@@ -21,13 +38,7 @@ const FlowStep = defineComponent({
     label: z.string(),
     detail: z.string(),
   }),
-  component: ({ props }) => (
-    <li className="relative pl-6 pb-3 last:pb-0">
-      <span className="absolute left-0 top-1 h-2 w-2 rounded-full border border-paper-accent bg-paper-sheet" />
-      <div className={`${bodyClass} font-semibold`}>{props.label}</div>
-      <div className={mutedClass}>{props.detail}</div>
-    </li>
-  ),
+  component: ({ props }) => <FlowStepRow label={props.label} detail={props.detail} />,
 });
 
 const FlowSteps = defineComponent({
@@ -35,17 +46,51 @@ const FlowSteps = defineComponent({
   description: 'Ordered sequence of steps, such as a request lifecycle or algorithm phases.',
   props: z.object({
     title: z.string(),
-    steps: z.array(FlowStep.ref),
+    steps: z.array(
+      z.union([
+        FlowStep.ref,
+        // Tolerate inline steps the model may emit instead of named FlowStep statements.
+        z.object({
+          id: z.string().optional(),
+          label: z.string(),
+          detail: z.string().optional(),
+          text: z.string().optional(),
+        }),
+      ])
+    ),
   }),
   component: ({ props, renderNode }) => (
     <section className={panelClass}>
       <h4 className={headingClass}>{props.title}</h4>
       <ol className="relative before:absolute before:left-[3px] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-paper-line">
-        {renderNode(props.steps)}
+        {props.steps.map((step, index) =>
+          isElementNode(step) ? (
+            <Fragment key={index}>{renderNode(step)}</Fragment>
+          ) : (
+            <FlowStepRow
+              key={index}
+              label={step.label}
+              detail={step.detail ?? step.text}
+            />
+          )
+        )}
       </ol>
     </section>
   ),
 });
+
+function CompareColumnView({ heading, items }: { heading: string; items: string[] }) {
+  return (
+    <div className="rounded-control border border-paper-line bg-paper-sheet p-3">
+      <div className={`${bodyClass} mb-2 font-semibold`}>{heading}</div>
+      <ul className="space-y-1">
+        {items.map((item, i) => (
+          <li key={i} className={mutedClass}>• {item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const CompareColumn = defineComponent({
   name: 'CompareColumn',
@@ -54,16 +99,7 @@ const CompareColumn = defineComponent({
     heading: z.string(),
     items: z.array(z.string()),
   }),
-  component: ({ props }) => (
-    <div className="rounded-control border border-paper-line bg-paper-sheet p-3">
-      <div className={`${bodyClass} mb-2 font-semibold`}>{props.heading}</div>
-      <ul className="space-y-1">
-        {props.items.map((item, i) => (
-          <li key={i} className={mutedClass}>• {item}</li>
-        ))}
-      </ul>
-    </div>
-  ),
+  component: ({ props }) => <CompareColumnView heading={props.heading} items={props.items} />,
 });
 
 const CompareGrid = defineComponent({
@@ -71,12 +107,36 @@ const CompareGrid = defineComponent({
   description: 'Side-by-side comparison of two to four options across short bullet points.',
   props: z.object({
     title: z.string(),
-    columns: z.array(CompareColumn.ref),
+    columns: z.array(
+      z.union([
+        CompareColumn.ref,
+        // Tolerate inline columns the model may emit instead of named CompareColumn statements.
+        z.object({
+          id: z.string().optional(),
+          heading: z.string().optional(),
+          label: z.string().optional(),
+          title: z.string().optional(),
+          items: z.array(z.string()),
+        }),
+      ])
+    ),
   }),
   component: ({ props, renderNode }) => (
     <section className={panelClass}>
       <h4 className={headingClass}>{props.title}</h4>
-      <div className="grid gap-2 sm:grid-cols-2">{renderNode(props.columns)}</div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {props.columns.map((column, index) =>
+          isElementNode(column) ? (
+            <Fragment key={index}>{renderNode(column)}</Fragment>
+          ) : (
+            <CompareColumnView
+              key={index}
+              heading={column.heading ?? column.label ?? column.title ?? ''}
+              items={column.items}
+            />
+          )
+        )}
+      </div>
     </section>
   ),
 });

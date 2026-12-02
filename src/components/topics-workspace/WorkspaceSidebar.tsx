@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Folder, FolderOpen, Loader2, RotateCw } from 'lucide-react';
+import { Folder, FolderOpen, Loader2, RotateCw, Search } from 'lucide-react';
 import { DOMAIN_OPTIONS } from '@/config/domain.constants';
 import {
   Sheet,
@@ -310,7 +310,7 @@ export default function WorkspaceSidebar({
   ...props
 }: WorkspaceSidebarProps) {
   const pathname = usePathname();
-  const { filterQuery, navOpen, setNavOpen } = useTopicsShell();
+  const { filterQuery, setFilterQuery, navOpen, setNavOpen } = useTopicsShell();
   const [isCurrentDomainCollapsed, setCurrentDomainCollapsed] = useState(false);
   const [isActiveSectionCollapsed, setActiveSectionCollapsed] = useState(false);
 
@@ -367,15 +367,33 @@ export default function WorkspaceSidebar({
               Browse domains, sections, and topics.
             </SheetDescription>
           </SheetHeader>
-          <div className="paper-scroll auto-hide-scrollbar h-full overflow-y-auto px-3 pb-4 pt-10">
-            <SidebarTree
-              {...props}
-              onNavigate={closeNav}
-              isCurrentDomainCollapsed={isCurrentDomainCollapsed}
-              onToggleCurrentDomain={toggleCurrentDomain}
-              isActiveSectionCollapsed={isActiveSectionCollapsed}
-              onToggleActiveSection={toggleActiveSection}
-            />
+          <div className="flex h-full flex-col">
+            <div className="flex-shrink-0 border-b border-paper-line px-3 pb-3 pt-10">
+              <label className="relative flex items-center">
+                <Search
+                  className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-paper-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={filterQuery}
+                  onChange={(event) => setFilterQuery(event.target.value)}
+                  placeholder="Search sections & topics..."
+                  aria-label="Search domains, sections, and topics"
+                  className="h-10 w-full rounded-control border border-paper-line bg-paper-sheet pl-8 pr-3 font-mono text-base text-paper-ink outline-none placeholder:text-paper-muted"
+                />
+              </label>
+            </div>
+            <div className="paper-scroll auto-hide-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-3">
+              <SidebarTree
+                {...props}
+                onNavigate={closeNav}
+                isCurrentDomainCollapsed={isCurrentDomainCollapsed}
+                onToggleCurrentDomain={toggleCurrentDomain}
+                isActiveSectionCollapsed={isActiveSectionCollapsed}
+                onToggleActiveSection={toggleActiveSection}
+              />
+            </div>
           </div>
         </SheetContent>
       </Sheet>

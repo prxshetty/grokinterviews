@@ -783,6 +783,12 @@ button {
     --paper-callout: #e7ddf5;
     --paper-callout-ink: #3d2f4f;
     --paper-danger: #e5534b;
+    --difficulty-beginner-bg: #dce7f2;
+    --difficulty-beginner-ink: #2f4a66;
+    --difficulty-intermediate-bg: #f2e3c2;
+    --difficulty-intermediate-ink: #6a4a12;
+    --difficulty-advanced-bg: #f2d7d2;
+    --difficulty-advanced-ink: #6d2a24;
     --paper-shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 18px 40px -30px rgba(80, 60, 35, 0.45);
     --paper-shadow-pop: 1.5px 2.5px 0 0 #1d1b18;
     --paper-shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 0 rgba(80, 60, 35, 0.08);
@@ -802,6 +808,12 @@ button {
     --paper-callout: #493563;
     --paper-callout-ink: #efe6d6;
     --paper-danger: #e5534b;
+    --difficulty-beginner-bg: #2d3d4e;
+    --difficulty-beginner-ink: #dce7f2;
+    --difficulty-intermediate-bg: #4a3d20;
+    --difficulty-intermediate-ink: #f2e3c2;
+    --difficulty-advanced-bg: #4a2925;
+    --difficulty-advanced-ink: #f2d7d2;
     --paper-shadow-panel: inset 0 1px 0 rgba(255, 240, 220, 0.04), 0 18px 40px -30px rgba(0, 0, 0, 0.65);
     --paper-shadow-pop: 1.5px 2.5px 0 0 #050403;
     --paper-shadow-control: inset 0 1px 0 rgba(255, 240, 220, 0.06), 0 1px 0 rgba(0, 0, 0, 0.25);
@@ -900,6 +912,7 @@ button {
 
 @media (max-width: 1023px) {
   .topics-shell-content > div:not([class]) {
-    flex: none;
+    flex: 1 1 auto;
+    min-height: 0;
   }
 }

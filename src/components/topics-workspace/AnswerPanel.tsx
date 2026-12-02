@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Loader2 } from 'lucide-react';
+import { Check, Copy, Loader2, RefreshCw } from 'lucide-react';
 import { AnswerDisplay } from '@/components/questions/AnswerDisplay';
 import { useQuestionAnswer } from '@/hooks/questions/useQuestionAnswer';
 import {
@@ -27,7 +27,7 @@ export default function AnswerPanel({
 }: AnswerPanelProps) {
   const { setSettingsOpen } = useTopicsShell();
   const [copied, setCopied] = useState(false);
-  const [configRevision, setConfigRevision] = useState(0);
+  const [, setConfigRevision] = useState(0);
 
   useEffect(() => {
     const refresh = () => setConfigRevision((value) => value + 1);
@@ -46,10 +46,10 @@ export default function AnswerPanel({
     );
   }, [question.answer_text]);
 
-  const setupMessage = useMemo(() => getAIConfigSetupMessage(), [configRevision]);
+  const setupMessage = getAIConfigSetupMessage();
   const needsSetup = !hasPredefinedAnswer && setupMessage !== null;
 
-  const { isGenerating, generatedAnswer, error, retryGeneration } = useQuestionAnswer({
+  const { isGenerating, generatedAnswer, error, retryGeneration, generateAnswer } = useQuestionAnswer({
     questionId: question.id,
     questionText: question.question_text,
     topicId,
@@ -60,10 +60,10 @@ export default function AnswerPanel({
     hasPredefinedAnswer,
     predefinedAnswer: question.answer_text,
     canGenerate: !needsSetup,
+    autoGenerate: false,
   });
 
   const answerText = (hasPredefinedAnswer ? question.answer_text : generatedAnswer) ?? '';
-  const showHeader = Boolean(answerText) || isGenerating;
 
   const copyAnswer = async () => {
     if (!answerText) return;
@@ -79,23 +79,19 @@ export default function AnswerPanel({
   return (
     <section
       id="answer-panel"
-      className="flex flex-col rounded-paper border border-paper-line bg-paper-panel p-2 scroll-mt-4 lg:min-h-0 lg:flex-1 lg:scroll-mt-24"
+      className="flex min-h-0 flex-1 flex-col rounded-paper bg-paper-panel p-2"
       aria-label="Answer"
     >
-      {showHeader ? (
-        <div className="relative z-20 mb-2 flex items-center justify-between gap-2 border-b border-paper-line pb-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
-              Answer
-            </p>
-            {isGenerating ? (
-              <span className="font-mono text-[9px] text-paper-muted">generating…</span>
-            ) : null}
-          </div>
+      {isGenerating ? (
+        <div className="mb-2 flex items-center justify-end">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-sheet px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+            Generating
+          </span>
         </div>
       ) : null}
 
-      <div className="flex h-[min(52vh,520px)] min-h-[240px] min-w-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {needsSetup ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <p className="max-w-xs font-sans text-sm leading-6 text-paper-muted">
@@ -109,17 +105,26 @@ export default function AnswerPanel({
               Open Settings
             </button>
           </div>
-        ) : isGenerating && !answerText ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-control border border-paper-line bg-paper-sheet text-paper-muted">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            </span>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-paper-ink">
-              Generating answer
-            </p>
-            <p className="max-w-xs font-sans text-xs leading-5 text-paper-muted">
-              Writing the explanation for this question.
-            </p>
+        ) : !answerText && !error ? (
+          <div className="flex h-full w-full items-center justify-center">
+            {isGenerating ? (
+              <span
+                className="relative flex h-2 w-2"
+                role="status"
+                aria-label="Generating answer"
+              >
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-paper-accent opacity-60 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-paper-accent" />
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => generateAnswer()}
+                className="rounded-control border border-paper-line bg-paper-panel px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-ink shadow-paper-pop transition-[transform,box-shadow] hover:-translate-y-0.5 hover:border-paper-line-strong active:scale-[0.98]"
+              >
+                Generate answer
+              </button>
+            )}
           </div>
         ) : (
           <AnswerDisplay
@@ -134,21 +139,43 @@ export default function AnswerPanel({
       </div>
 
       {answerText ? (
-        <div className="flex flex-shrink-0 justify-end border-t border-paper-line pt-2">
+        <div className="flex flex-shrink-0 items-center justify-end gap-1 pt-2">
           <button
             type="button"
             onClick={copyAnswer}
-            className="inline-flex items-center gap-1.5 rounded-control border border-paper-line bg-paper-sheet px-2 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong active:scale-[0.98]"
+            className="group relative flex h-7 w-7 items-center justify-center rounded-control border border-paper-line bg-paper-sheet text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink active:scale-[0.98]"
             aria-label={copied ? 'Answer copied' : 'Copy answer'}
-            title={copied ? 'Answer copied' : 'Copy answer'}
           >
             {copied ? (
-              <Check className="h-3 w-3" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <Copy className="h-3 w-3" aria-hidden="true" />
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            {copied ? 'Copied' : 'Copy answer'}
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute bottom-full right-0 z-40 mb-1 whitespace-nowrap rounded-control border border-paper-line bg-paper-panel px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink opacity-0 shadow-paper-pop transition-opacity group-hover:opacity-100"
+            >
+              {copied ? 'Copied' : 'Copy answer'}
+            </span>
           </button>
+
+          {!hasPredefinedAnswer ? (
+            <button
+              type="button"
+              onClick={retryGeneration}
+              disabled={isGenerating}
+              className="group relative flex h-7 w-7 items-center justify-center rounded-control border border-paper-line bg-paper-sheet text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Regenerate answer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full right-0 z-40 mb-1 whitespace-nowrap rounded-control border border-paper-line bg-paper-panel px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink opacity-0 shadow-paper-pop transition-opacity group-hover:opacity-100"
+              >
+                Regenerate
+              </span>
+            </button>
+          ) : null}
         </div>
       ) : null}
     </section>
