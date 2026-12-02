@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MAIN_NAV_ITEMS } from '@/config';
 import SettingsMenu from './SettingsMenu';
+import VisitorBadge from './VisitorBadge';
 import { useTopicsShell } from './TopicsShell';
 
 function isActivePath(pathname: string | null, href: string) {
@@ -127,6 +128,7 @@ export default function TopicsTopbar() {
               Grok Interviews
             </span>
           </Link>
+          <VisitorBadge />
         </div>
 
         <div className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block">
