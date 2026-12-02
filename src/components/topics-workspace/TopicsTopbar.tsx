@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Github, Menu, Search, X } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import SettingsMenu from './SettingsMenu';
+import VisitorBadge from './VisitorBadge';
 import { useTopicsShell } from './TopicsShell';
 
 function XLogo({ className }: { className?: string }) {
@@ -88,6 +89,7 @@ export default function TopicsTopbar() {
               Grok Interviews
             </span>
           </Link>
+          <VisitorBadge />
         </div>
 
         <div className="ml-auto flex items-center gap-1.5">
