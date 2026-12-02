@@ -139,7 +139,6 @@ export async function POST(request: NextRequest) {
     }
 
 
-
     const currentQuestionCount = conversationHistory.filter((msg: ConversationMessage) => msg.type === 'user').length;
     const isLastQuestion = currentQuestionCount >= 3;
 
