@@ -18,6 +18,8 @@ import {
   type Resource,
 } from '@/types/resources.types';
 import { pdfMetadataService } from '@/services/PdfMetadataService';
+import WebsiteArticle from './WebsiteArticle';
+import { useWebsiteReader } from './useWebsiteReader';
 
 function looksLikeDirectPdf(url: string | null): boolean {
   if (!url) return false;
@@ -56,6 +58,8 @@ export default function PrimaryResourceStage({
 
   const [resolvedPdfUrl, setResolvedPdfUrl] = useState<string | null>(null);
   const [resolvingPdf, setResolvingPdf] = useState(false);
+  const websiteReader = useWebsiteReader(primaryResource);
+  const readerResult = websiteReader.result;
 
   useEffect(() => {
     let cancelled = false;
@@ -168,6 +172,17 @@ export default function PrimaryResourceStage({
               title={primaryResource.title ?? 'PDF document'}
               className="h-full min-h-[320px] w-full border-0 bg-white"
             />
+          ) : primaryResource && type === 'website' && websiteReader.loading ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-paper-muted">
+              <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.08em]">
+                Preparing reader view
+              </span>
+            </div>
+          ) : primaryResource && type === 'website' && readerResult?.clean ? (
+            <div className="absolute inset-0">
+              <WebsiteArticle result={readerResult} />
+            </div>
           ) : primaryResource && type === 'website' ? (
             <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
               {previewImage ? (
@@ -188,6 +203,9 @@ export default function PrimaryResourceStage({
               )}
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
                 {getDomainFromUrl(primaryResource.url ?? '') ?? 'Website'}
+              </span>
+              <span className="max-w-xs font-sans text-xs leading-5 text-paper-muted">
+                No clean reader view is available for this page. Open the original below.
               </span>
             </div>
           ) : primaryResource ? (

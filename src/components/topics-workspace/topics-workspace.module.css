@@ -112,3 +112,147 @@
     padding: 8px;
   }
 }
+
+/* Extracted website article */
+.readerContent {
+  color: var(--paper-ink);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.readerContent > :first-child {
+  margin-top: 0;
+}
+
+.readerContent > :last-child {
+  margin-bottom: 0;
+}
+
+.readerContent h1,
+.readerContent h2,
+.readerContent h3,
+.readerContent h4 {
+  margin: 1.4em 0 0.5em;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--paper-ink);
+}
+
+.readerContent h1 {
+  font-size: 1.4rem;
+}
+
+.readerContent h2 {
+  font-size: 1.2rem;
+}
+
+.readerContent h3 {
+  font-size: 1.05rem;
+}
+
+.readerContent p,
+.readerContent ul,
+.readerContent ol,
+.readerContent figure,
+.readerContent table {
+  margin: 0 0 1rem;
+}
+
+.readerContent ul,
+.readerContent ol {
+  padding-left: 1.25rem;
+}
+
+.readerContent ul {
+  list-style: disc;
+}
+
+.readerContent ol {
+  list-style: decimal;
+}
+
+.readerContent li {
+  margin: 0.25rem 0;
+}
+
+.readerContent a {
+  color: var(--paper-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.readerContent a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.readerContent img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem auto;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+}
+
+.readerContent figcaption {
+  margin-top: 0.35rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--paper-muted);
+}
+
+.readerContent pre {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper-sheet);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.readerContent code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  background: var(--paper-sheet);
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+
+.readerContent pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.readerContent blockquote {
+  margin: 0 0 1rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--paper-line-strong);
+  color: var(--paper-muted);
+}
+
+.readerContent table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.readerContent th,
+.readerContent td {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--paper-line);
+  text-align: left;
+}
+
+.readerContent th {
+  background: var(--paper-sheet);
+  font-weight: 600;
+}
+
+.readerContent hr {
+  margin: 1.4rem 0;
+  border: 0;
+  border-top: 1px solid var(--paper-line);
+}
