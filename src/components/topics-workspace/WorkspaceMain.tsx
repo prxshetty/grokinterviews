@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Loader2, RotateCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCw } from 'lucide-react';
 import type { UseResourcesReturn } from '@/types';
 import type { ResourceSelection } from './useQuestionResourceSelection';
 import type { WorkspaceState } from './useWorkspace';
 import DifficultyBadge from './DifficultyBadge';
 import PrimaryResourceStage from './PrimaryResourceStage';
 import QuestionsDropup from './QuestionsDropup';
+import { WorkspacePlaceholder } from './WorkspaceSkeletons';
 
 interface WorkspaceMainProps {
   workspace: WorkspaceState;
@@ -23,28 +24,21 @@ function WorkspaceFrame({
   footer?: ReactNode;
 }) {
   return (
-    <main id="workspace-main" className="flex min-h-0 flex-1 flex-col gap-3">
+    <main id="workspace-main" className="flex min-h-0 flex-1 flex-col">
       <div
         id="workspace-main-scroll"
         className="paper-scroll min-h-0 flex-1 overflow-y-auto"
       >
-        <div className="flex h-full flex-col gap-3">{children}</div>
-      </div>
-      {footer ? (
-        <div className="relative flex-shrink-0 rounded-paper border border-paper-line bg-paper-panel p-3 sm:p-4">
-          {footer}
+        <div className="flex min-h-full flex-col gap-2">
+          {children}
+          {footer ? (
+            <div className="sticky bottom-0 z-10 flex-shrink-0 rounded-paper border border-paper-line bg-paper-panel p-3 sm:p-4">
+              {footer}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </div>
     </main>
-  );
-}
-
-function MainLoading({ label }: { label: string }) {
-  return (
-    <div className="flex min-h-[320px] flex-1 flex-col items-center justify-center gap-3 rounded-[12px] border border-paper-line bg-paper-panel p-8 text-paper-muted">
-      <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
-      <p className="font-mono text-[10px] uppercase tracking-[0.08em]">{label}</p>
-    </div>
   );
 }
 
@@ -84,9 +78,7 @@ function EmptyState({
 }) {
   return (
     <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-[12px] border border-dashed border-paper-line bg-paper-panel p-8 text-center">
-      <BookOpen className="h-6 w-6 text-paper-muted" aria-hidden="true" />
-      <p className="mt-3 font-mono text-sm font-semibold text-paper-ink">{title}</p>
-      <p className="mt-1 max-w-md font-sans text-sm leading-6 text-paper-muted">{message}</p>
+      <WorkspacePlaceholder title={title} description={message} />
       {action && (
         <button
           type="button"
@@ -132,7 +124,12 @@ export default function WorkspaceMain({
 
   const preview: ReactNode = (() => {
     if (workspace.sectionsLoading && workspace.sections.length === 0) {
-      return <MainLoading label="Loading sections" />;
+      return (
+        <EmptyState
+          title="No topic selected"
+          message="Choose a topic from the course navigation to load its questions."
+        />
+      );
     }
     if (workspace.sectionsError && workspace.sections.length === 0) {
       return (
@@ -157,16 +154,13 @@ export default function WorkspaceMain({
           primaryResource={null}
           loading={false}
           error={null}
-          emptyTitle="Select a topic"
+          emptyTitle="No topic selected"
           emptyDescription="Choose a section or topic from the course navigation to load its questions."
           onRetry={resources.refetch}
         />
       );
     }
     if (!workspace.activeTopic) {
-      if (workspace.topicsLoading && workspace.topics.length === 0) {
-        return <MainLoading label="Loading topics" />;
-      }
       if (workspace.topicsError) {
         return (
           <MainError
@@ -181,7 +175,7 @@ export default function WorkspaceMain({
           primaryResource={null}
           loading={false}
           error={null}
-          emptyTitle="Select a topic"
+          emptyTitle="No topic selected"
           emptyDescription="Choose a topic from the course navigation to load its questions."
           onRetry={resources.refetch}
         />
@@ -328,11 +322,14 @@ export default function WorkspaceMain({
           </section>
         ) : (
           <div
-            className="flex items-center justify-center py-3"
+            className="flex flex-col items-center justify-center gap-1 py-3 text-center"
             aria-label="Current question"
           >
-            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
-              No questions selected
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
+              No question selected
+            </p>
+            <p className="font-sans text-xs leading-5 text-paper-muted">
+              Pick a question from the list below to see it here.
             </p>
           </div>
         )

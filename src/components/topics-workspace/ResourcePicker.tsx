@@ -70,14 +70,35 @@ export default function ResourcePicker({
 
   return (
     <section
-      className="flex flex-col rounded-paper border border-paper-line bg-paper-panel p-2 sm:p-2.5"
+      className="flex flex-col rounded-paper border border-paper-line bg-paper-panel p-2"
       aria-label="Resources"
     >
       {expanded && (
         <div
           id="resource-list"
-          className="paper-scroll auto-hide-scrollbar mb-2 min-h-0 max-h-[min(45vh,360px)] overflow-y-auto border-b border-paper-line pb-2"
+          className="absolute bottom-full left-0 right-0 z-20 mb-2 flex max-h-[min(45vh,360px)] flex-col overflow-hidden rounded-paper border border-paper-line bg-paper-panel shadow-paper-pop"
         >
+          {tabs.length > 0 && (
+            <div className="flex items-center justify-between gap-2 border-b border-paper-line px-2 py-1.5">
+              <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
+                Resources
+              </span>
+              <FilterMenu
+                label="Filter resources by type"
+                options={tabs.map((tab) => ({
+                  value: tab.type,
+                  label: tab.title,
+                  count: tab.resources.length,
+                }))}
+                value={activeTab?.type ?? null}
+                onChange={(type) => {
+                  if (type) onSelectType(type);
+                }}
+                indicateActive={false}
+              />
+            </div>
+          )}
+          <div className="paper-scroll auto-hide-scrollbar min-h-0 overflow-y-auto p-2">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-6 font-mono text-[9px] uppercase tracking-[0.06em] text-paper-muted">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -140,6 +161,7 @@ export default function ResourcePicker({
               No resources for this question yet.
             </p>
           )}
+          </div>
         </div>
       )}
 
@@ -194,22 +216,6 @@ export default function ResourcePicker({
         >
           <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
-
-        {expanded && tabs.length > 0 && (
-          <FilterMenu
-            label="Filter resources by type"
-            options={tabs.map((tab) => ({
-              value: tab.type,
-              label: tab.title,
-              count: tab.resources.length,
-            }))}
-            value={activeTab?.type ?? null}
-            onChange={(type) => {
-              if (type) onSelectType(type);
-            }}
-            indicateActive={false}
-          />
-        )}
 
       </div>
     </section>

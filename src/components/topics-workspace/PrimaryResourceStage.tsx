@@ -5,7 +5,6 @@ import Image from 'next/image';
 import {
   AlertCircle,
   ExternalLink,
-  FileText,
   Globe,
   Loader2,
   RotateCw,
@@ -110,7 +109,7 @@ export default function PrimaryResourceStage({
       <div className="flex flex-1 flex-col overflow-hidden rounded-[12px] border border-paper-line bg-paper-panel">
         <div
           className={cn(
-            'paper-grid relative flex flex-1 items-center justify-center bg-paper-panel',
+            'relative flex flex-1 items-center justify-center bg-paper-panel',
             primaryResource || loading
               ? 'min-h-[220px] sm:min-h-[320px] lg:min-h-[360px]'
               : 'min-h-[180px] sm:min-h-[220px]'
@@ -140,14 +139,16 @@ export default function PrimaryResourceStage({
               </button>
             </div>
           ) : primaryResource && videoEmbedUrl ? (
-            <iframe
-              src={videoEmbedUrl}
-              title={primaryResource.title ?? 'Recommended video resource'}
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              loading="lazy"
-              className="aspect-video h-full min-h-[220px] w-full bg-black"
-            />
+            <div className="absolute inset-0">
+              <iframe
+                src={videoEmbedUrl}
+                title={primaryResource.title ?? 'Recommended video resource'}
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+                className="h-full w-full bg-black"
+              />
+            </div>
           ) : primaryResource && previewImage && type === 'image' ? (
             <div className="relative aspect-video w-full">
               <Image
@@ -213,22 +214,19 @@ export default function PrimaryResourceStage({
               <span className="flex h-14 w-14 items-center justify-center rounded-control border border-paper-line bg-paper-sheet">
                 <TypeIcon className="h-6 w-6" aria-hidden="true" />
               </span>
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
                 {typeInfo?.title ?? 'Resource'}
               </span>
-              <span className="max-w-sm text-center font-sans text-sm text-paper-muted">
+              <span className="max-w-sm text-center font-sans text-xs leading-5 text-paper-muted">
                 Preview not available for this resource. Open it in a new tab.
               </span>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3 px-6 py-12 text-paper-muted">
-              <span className="flex h-14 w-14 items-center justify-center rounded-control border border-paper-line bg-paper-sheet">
-                <FileText className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
                 {emptyTitle ?? 'No resource yet'}
               </span>
-              <span className="max-w-sm text-center font-sans text-sm text-paper-muted">
+              <span className="max-w-sm text-center font-sans text-xs leading-5 text-paper-muted">
                 {emptyDescription ??
                   'This question does not have a previewable resource.'}
               </span>
@@ -250,11 +248,6 @@ export default function PrimaryResourceStage({
                   {primaryResource.description}
                 </p>
               ) : null}
-              {primaryResource.relevance_score ? (
-                <span className="mt-1 block font-mono text-[8px] uppercase tracking-[0.06em] text-paper-muted">
-                  relevance {Math.round(primaryResource.relevance_score)}
-                </span>
-              ) : null}
             </div>
 
             {!showPdf && primaryResource.url && (
@@ -262,10 +255,9 @@ export default function PrimaryResourceStage({
                 href={primaryResource.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-control border border-paper-line bg-paper-accent px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink shadow-paper-pop transition-[transform,box-shadow] hover:-translate-y-0.5 hover:border-paper-line-strong active:scale-[0.98]"
+                className="inline-flex flex-shrink-0 items-center rounded-control border border-paper-line bg-paper-accent px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink shadow-paper-pop transition-[transform,box-shadow] hover:-translate-y-0.5 hover:border-paper-line-strong active:scale-[0.98]"
               >
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                Open resource
+                Open
               </a>
             )}
           </div>

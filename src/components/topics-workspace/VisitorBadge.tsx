@@ -7,11 +7,11 @@ export default function VisitorBadge() {
 
   if (!available || visitors === null || visitors < 1) return null;
 
-  const label = `${visitors.toLocaleString('en-US')} visitors today`;
+  const label = `${visitors.toLocaleString('en-US')} learners`;
 
   return (
     <span
-      className="hidden h-9 items-center gap-2 rounded-control border border-paper-line bg-paper-sheet px-2.5 xl:flex"
+      className="fixed bottom-3 left-3 z-40 flex h-8 items-center gap-2 rounded-control border border-paper-line bg-paper-panel px-2.5 shadow-paper-pop"
       title={label}
       aria-label={label}
     >
@@ -19,7 +19,7 @@ export default function VisitorBadge() {
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-paper-accent opacity-60 motion-reduce:animate-none" />
         <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-paper-accent" />
       </span>
-      <span className="whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
+      <span className="whitespace-nowrap font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-muted">
         {label}
       </span>
     </span>

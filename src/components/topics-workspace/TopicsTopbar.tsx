@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Github, Menu, Search, X } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import SettingsMenu from './SettingsMenu';
-import VisitorBadge from './VisitorBadge';
 import { useTopicsShell } from './TopicsShell';
 
 function XLogo({ className }: { className?: string }) {
@@ -66,7 +65,7 @@ export default function TopicsTopbar() {
 
   return (
     <div className="flex-shrink-0 border-b border-paper-line bg-paper">
-      <header className="relative mx-auto flex h-[54px] w-full max-w-[1672px] items-center gap-3 px-3 sm:px-4">
+      <header className="relative flex h-[54px] w-full items-center gap-3 px-2">
         <div className="flex min-w-0 items-center gap-1.5">
           {isWorkspace && (
             <button
@@ -89,7 +88,6 @@ export default function TopicsTopbar() {
               Grok Interviews
             </span>
           </Link>
-          <VisitorBadge />
         </div>
 
         <div className="ml-auto flex items-center gap-1.5">

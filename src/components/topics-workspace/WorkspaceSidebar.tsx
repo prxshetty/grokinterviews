@@ -110,7 +110,7 @@ export function SidebarTree({
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      <div className="px-1 pt-2">
+      <div className="px-1">
         <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
           Course
         </p>

@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import TopicsTopbar from './TopicsTopbar';
+import VisitorBadge from './VisitorBadge';
 
 interface TopicsShellContextValue {
   filterQuery: string;
@@ -85,6 +86,7 @@ export default function TopicsShell({ children }: { children: ReactNode }) {
             {children}
           </div>
         </div>
+        <VisitorBadge />
       </div>
     </TopicsShellContext.Provider>
   );

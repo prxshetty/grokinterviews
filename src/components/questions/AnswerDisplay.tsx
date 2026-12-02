@@ -358,15 +358,17 @@ export function AnswerDisplay({
           )}
         </div>
       ) : (
-        <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-          <MessageSquare className="mb-4 h-10 w-10 text-paper-muted" />
-          <h3 className="mb-2 font-mono text-lg font-semibold text-paper-ink">
-            No answer yet
+        <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+          <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-control border border-paper-line bg-paper-sheet text-paper-muted">
+            <MessageSquare className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-paper-muted">
+            No answer generated
           </h3>
-          <p className="text-sm text-paper-muted">
+          <p className="max-w-xs font-sans text-xs leading-5 text-paper-muted">
             {isCompleted
               ? 'No answer was generated for this question.'
-              : 'The answer will appear here once generation starts.'}
+              : 'Generate an answer to see the explanation here.'}
           </p>
         </div>
       )}

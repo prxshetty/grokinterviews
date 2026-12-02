@@ -28,12 +28,21 @@ export async function GET(): Promise<NextResponse<VisitorResponse>> {
   const token = process.env.VERCEL_ANALYTICS_TOKEN;
   const projectId = process.env.VERCEL_PROJECT_ID;
 
-  // The badge simply stays hidden when analytics aren't configured (e.g. local dev).
-  if (!token || !projectId) return unavailable();
+  // Locally, show a representative number so the badge can be designed/tested.
+  if (!token || !projectId) {
+    if (process.env.NODE_ENV === 'development') {
+      return NextResponse.json(
+        { visitors: 2847, available: true },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+    // The badge simply stays hidden when analytics aren't configured in production.
+    return unavailable();
+  }
 
   const until = new Date();
   const since = new Date(
-    Date.UTC(until.getUTCFullYear(), until.getUTCMonth(), until.getUTCDate())
+    Date.UTC(until.getUTCFullYear(), until.getUTCMonth(), 1)
   );
 
   const params = new URLSearchParams({

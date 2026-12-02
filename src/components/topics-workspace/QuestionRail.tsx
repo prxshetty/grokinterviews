@@ -40,7 +40,7 @@ export default function QuestionRail({
     <aside className={cn(styles.rail, className)} aria-label="Questions and answers">
       <div
         ref={railRef}
-        className="flex min-h-0 flex-col gap-3 overflow-visible pr-1 lg:flex-1 lg:overflow-hidden"
+        className="flex min-h-0 flex-col gap-2 overflow-visible lg:flex-1 lg:overflow-hidden"
       >
         {!question ? (
           <>
