@@ -3,8 +3,6 @@
 import Image from 'next/image';
 import {
   Check,
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
   Loader2,
   RotateCw,
@@ -151,7 +149,7 @@ export default function ResourcePicker({
           onClick={onToggleExpanded}
           aria-expanded={expanded}
           aria-controls="resource-list"
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          className="group flex min-w-0 flex-1 items-center gap-2 text-left"
         >
           <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-paper-line bg-paper-sheet text-paper-muted">
             {previewSrc ? (
@@ -169,14 +167,9 @@ export default function ResourcePicker({
               <TypeIcon className="h-3.5 w-3.5" aria-hidden="true" />
             )}
           </span>
-          <span className="line-clamp-1 min-w-0 flex-1 font-sans text-[11px] font-medium text-paper-ink">
+          <span className="line-clamp-1 min-w-0 flex-1 font-sans text-[11px] font-medium text-paper-ink decoration-paper-line-strong underline-offset-4 group-hover:underline">
             {title}
           </span>
-          {expanded ? (
-            <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-paper-muted" aria-hidden="true" />
-          ) : (
-            <ChevronUp className="h-3.5 w-3.5 flex-shrink-0 text-paper-muted" aria-hidden="true" />
-          )}
         </button>
 
         <button

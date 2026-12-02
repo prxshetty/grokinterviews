@@ -6,7 +6,7 @@ import {
   createAIClientWithBaseUrl,
   type AIProvider,
 } from '@/utils/ai-client';
-type AnswerDepth = 'brief' | 'standard' | 'comprehensive';
+import { getAnswerSystemPrompt, type AnswerDepth } from '@/lib/openui-answer-prompt';
 
 export async function POST(request: Request) {
   const {
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
       throw validationError;
     }
 
-    const systemPromptContent = "You are a helpful AI assistant specialized in providing clear, accurate answers to technical interview questions. Always respond in well-formatted Markdown.";
+    const systemPromptContent = getAnswerSystemPrompt(preferences.depth);
     const userMessageSegments = [
       `Please answer the following interview question using Markdown format:`,
       `"${questionText}"`,
@@ -104,6 +104,12 @@ export async function POST(request: Request) {
     const depthInstruction = depthInstructions[preferences.depth] || depthInstructions.standard;
 
     userMessageSegments.push(`\n**Instruction:** ${depthInstruction}`);
+
+    if (preferences.depth === 'comprehensive') {
+      userMessageSegments.push(
+        'Structure the answer in clear steps. Add a fenced openui-lang visual after each step where a diagram, comparison, flow, tags, or key points would make the explanation clearer.'
+      );
+    }
 
     const finalUserMessage = userMessageSegments.join('\\n');
     const maxTokens = 16384;

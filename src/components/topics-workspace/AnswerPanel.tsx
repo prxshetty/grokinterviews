@@ -1,10 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { AnswerDisplay } from '@/components/questions/AnswerDisplay';
 import { useQuestionAnswer } from '@/hooks/questions/useQuestionAnswer';
-import { isAIConfigured } from '@/utils/ai-config-storage';
+import {
+  AI_CONFIG_CHANGED_EVENT,
+  getAIConfigSetupMessage,
+} from '@/utils/ai-config-storage';
+import { stripOpenUiBlocks } from '@/utils/openui-content';
 import { useTopicsShell } from './TopicsShell';
 import type { WorkspaceQuestion } from './useWorkspace';
 
@@ -23,6 +27,17 @@ export default function AnswerPanel({
 }: AnswerPanelProps) {
   const { setSettingsOpen } = useTopicsShell();
   const [copied, setCopied] = useState(false);
+  const [configRevision, setConfigRevision] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setConfigRevision((value) => value + 1);
+    window.addEventListener(AI_CONFIG_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(AI_CONFIG_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
 
   const hasPredefinedAnswer = useMemo(() => {
     return Boolean(
@@ -31,7 +46,8 @@ export default function AnswerPanel({
     );
   }, [question.answer_text]);
 
-  const needsSetup = !hasPredefinedAnswer && !isAIConfigured();
+  const setupMessage = useMemo(() => getAIConfigSetupMessage(), [configRevision]);
+  const needsSetup = !hasPredefinedAnswer && setupMessage !== null;
 
   const { isGenerating, generatedAnswer, error, retryGeneration } = useQuestionAnswer({
     questionId: question.id,
@@ -52,7 +68,7 @@ export default function AnswerPanel({
   const copyAnswer = async () => {
     if (!answerText) return;
     try {
-      await navigator.clipboard.writeText(answerText);
+      await navigator.clipboard.writeText(stripOpenUiBlocks(answerText));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -76,22 +92,6 @@ export default function AnswerPanel({
               <span className="font-mono text-[9px] text-paper-muted">generating…</span>
             ) : null}
           </div>
-
-          {answerText ? (
-            <button
-              type="button"
-              onClick={copyAnswer}
-              className="inline-flex flex-shrink-0 items-center rounded-control border border-paper-line bg-paper-sheet px-2 py-1.5 text-paper-ink transition-colors hover:border-paper-line-strong active:scale-[0.98]"
-              aria-label={copied ? 'Answer copied' : 'Copy answer'}
-              title={copied ? 'Answer copied' : 'Copy answer'}
-            >
-              {copied ? (
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-            </button>
-          ) : null}
         </div>
       ) : null}
 
@@ -99,7 +99,7 @@ export default function AnswerPanel({
         {needsSetup ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <p className="max-w-xs font-sans text-sm leading-6 text-paper-muted">
-              Add your API key in Settings to generate answers for this question.
+              {setupMessage}
             </p>
             <button
               type="button"
@@ -120,6 +120,25 @@ export default function AnswerPanel({
           />
         )}
       </div>
+
+      {answerText ? (
+        <div className="flex flex-shrink-0 justify-end border-t border-paper-line pt-2">
+          <button
+            type="button"
+            onClick={copyAnswer}
+            className="inline-flex items-center gap-1.5 rounded-control border border-paper-line bg-paper-sheet px-2 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong active:scale-[0.98]"
+            aria-label={copied ? 'Answer copied' : 'Copy answer'}
+            title={copied ? 'Answer copied' : 'Copy answer'}
+          >
+            {copied ? (
+              <Check className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3 w-3" aria-hidden="true" />
+            )}
+            {copied ? 'Copied' : 'Copy answer'}
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

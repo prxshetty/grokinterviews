@@ -5,6 +5,14 @@ import type { AIProvider } from './ai-client';
 
 export type AnswerDepth = 'brief' | 'standard' | 'comprehensive';
 
+/** Fired when settings change so open panels can re-read localStorage. */
+export const AI_CONFIG_CHANGED_EVENT = 'ai-config-changed';
+
+export function notifyAIConfigChanged(): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new Event(AI_CONFIG_CHANGED_EVENT));
+}
+
 const STORAGE_KEYS = {
     PROVIDER: 'ai_provider',
     API_KEY_PREFIX: 'ai_key_',
@@ -189,6 +197,20 @@ export function getAIConfig(): AIConfig | null {
 // Check if AI is fully configured
 export function isAIConfigured(): boolean {
     return getAIConfig() !== null;
+}
+
+/** Explains exactly what is missing, instead of always blaming the API key. */
+export function getAIConfigSetupMessage(): string | null {
+    if (isAIConfigured()) return null;
+
+    const baseUrl = getBaseUrl();
+    if (baseUrl && !getCustomModel()) {
+        return 'Add a Model ID in Settings to generate answers for this question.';
+    }
+    if (baseUrl && getCustomModel() && !hasCustomApiKey()) {
+        return 'Add your API key in Settings to generate answers for this question.';
+    }
+    return 'Add your API endpoint, Model ID, and API key in Settings to generate answers.';
 }
 
 export function getOpenAIKeyForVoice(): string | null {

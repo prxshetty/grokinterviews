@@ -1,6 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, Children, isValidElement } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, Children, isValidElement } from 'react';
+import { Renderer } from '@openuidev/react-lang';
+import { answerLibrary } from '@/lib/openui-answer-library';
+import { splitAnswerContent } from '@/utils/openui-content';
 import ReactMarkdown from 'react-markdown';
 import { Copy, Check, AlertCircle, RotateCw, MessageSquare } from 'lucide-react';
 import { InlineLoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -86,6 +89,27 @@ const CodeBlock = memo(function CodeBlock({ inline, className, children, ...prop
   return prevProps.children === nextProps.children && prevProps.className === nextProps.className;
 });
 
+// One fenced OpenUI program. Unknown components are dropped by the renderer,
+// so a malformed visual never breaks the surrounding prose answer.
+const AnswerVisualBlock = memo(function AnswerVisualBlock({
+  code,
+  isStreaming,
+}: {
+  code: string;
+  isStreaming: boolean;
+}) {
+  return (
+    <Renderer
+      library={answerLibrary}
+      response={code}
+      isStreaming={isStreaming}
+      onError={(errors) => {
+        if (errors.length) console.warn('OpenUI visual errors:', errors);
+      }}
+    />
+  );
+});
+
 
 type AnswerDisplayProps = {
   answerText: string | null;
@@ -110,6 +134,7 @@ export function AnswerDisplay({
   const [contentIsScrollable, setContentIsScrollable] = useState<boolean | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
   const isTabletOrSmaller = useIsTabletOrSmaller();
+  const segments = useMemo(() => splitAnswerContent(answerText || ''), [answerText]);
 
   // Handle hydration
   useEffect(() => {
@@ -209,74 +234,117 @@ export function AnswerDisplay({
             </div>
           )}
 
-          <div className="max-w-none p-4 flex-1 font-sans text-sm leading-6 text-paper-ink select-text">
-            <ReactMarkdown
-              components={{
-                ...defaultMarkdownComponents,
-                h1: (props) => <h1 className="mt-6 mb-4 font-mono text-xl font-bold" {...props} />,
-                h2: (props) => <h2 className="mt-5 mb-3 font-mono text-lg font-bold" {...props} />,
-                h3: (props) => <h3 className="mt-4 mb-2 font-mono text-base font-bold" {...props} />,
-                h4: (props) => <h4 className="mt-3 mb-1 font-mono text-sm font-bold" {...props} />,
-                h5: (props) => <h5 className="mt-2 font-mono text-sm font-bold" {...props} />,
-                h6: (props) => <h6 className="mt-1 font-mono text-xs font-bold" {...props} />,
-                ul: (props) => <ul className="my-4 list-disc space-y-1 pl-5" {...props} />,
-                ol: (props) => <ol className="my-4 list-decimal space-y-1 pl-5" {...props} />,
-                li: (props) => <li className="leading-6" {...props} />,
-                blockquote: (props) => (
-                  <blockquote
-                    className="my-4 border-l-2 border-paper-line-strong pl-4 italic text-paper-muted"
-                    {...props}
+          <div className="answer-markdown max-w-none p-4 flex-1 font-sans text-sm leading-6 text-paper-ink select-text">
+            {segments.map((segment, index) => {
+              if (segment.type === 'ui') {
+                return (
+                  <AnswerVisualBlock
+                    key={index}
+                    code={segment.content}
+                    isStreaming={isLoading && !segment.isComplete}
                   />
-                ),
-                hr: (props) => <hr className="my-6 border-paper-line" {...props} />,
-                code: CodeBlock,
-                pre: ({ children }) => <>{children}</>,
-                table: (props) => (
-                  <div className="my-4 overflow-x-auto rounded-control border border-paper-line">
-                    <table className="w-full text-sm text-left border-collapse" {...props} />
-                  </div>
-                ),
-                thead: (props) => <thead className="bg-paper-sheet font-mono text-[10px] uppercase tracking-[0.06em] text-paper-muted" {...props} />,
-                tbody: (props) => <tbody className="divide-y divide-paper-line bg-paper-panel" {...props} />,
-                tr: (props) => <tr className="transition-colors hover:bg-paper-sheet" {...props} />,
-                th: (props) => (
-                  <th className="border-b border-r border-paper-line px-4 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-muted last:border-r-0" {...props} />
-                ),
-                td: (props) => (
-                  <td className="border-r border-paper-line px-4 py-3 last:border-r-0" {...props} />
-                ),
-                p: ({ children, ...props }) => {
-                  const hasBlockElement = Children.toArray(children).some(
-                    (child) => {
-                      if (isValidElement(child)) {
-                        if (child.type === 'div' || child.type === 'pre') return true;
-                        if (typeof child.type === 'function' && child.type === CodeBlock) return true;
-                        if (child.type === 'code' && child.props && !(child.props as any).inline) return true;
+                );
+              }
+
+              if (!segment.content) return null;
+
+              return (
+                <ReactMarkdown
+                  key={index}
+                  components={{
+                    ...defaultMarkdownComponents,
+                    h1: (props) => <h1 className="mt-6 mb-4 font-mono text-xl font-bold" {...props} />,
+                    h2: (props) => <h2 className="mt-5 mb-3 font-mono text-lg font-bold" {...props} />,
+                    h3: (props) => <h3 className="mt-4 mb-2 font-mono text-base font-bold" {...props} />,
+                    h4: (props) => <h4 className="mt-3 mb-1 font-mono text-sm font-bold" {...props} />,
+                    h5: (props) => <h5 className="mt-2 font-mono text-sm font-bold" {...props} />,
+                    h6: (props) => <h6 className="mt-1 font-mono text-xs font-bold" {...props} />,
+                    ul: ({ className, children, ...props }) => {
+                      const isTaskList = typeof className === 'string' && className.includes('contains-task-list');
+                      return (
+                        <ul
+                          className={isTaskList ? 'my-4 list-none space-y-1 pl-4' : 'my-4 list-disc space-y-1 pl-5'}
+                          {...props}
+                        >
+                          {children}
+                        </ul>
+                      );
+                    },
+                    ol: (props) => <ol className="my-4 list-decimal space-y-1 pl-5" {...props} />,
+                    li: ({ className, children, ...props }) => {
+                      const isTask = typeof className === 'string' && className.includes('task-list-item');
+                      return (
+                        <li
+                          className={isTask ? 'flex items-start gap-2 leading-6' : 'leading-6'}
+                          {...props}
+                        >
+                          {children}
+                        </li>
+                      );
+                    },
+                    input: ({ node: _node, ...props }) => (
+                      <input
+                        {...props}
+                        className="mt-1 h-3.5 w-3.5 shrink-0 accent-[var(--paper-accent)]"
+                      />
+                    ),
+                    blockquote: (props) => (
+                      <blockquote
+                        className="my-4 border-l-2 border-paper-line-strong pl-4 italic text-paper-muted"
+                        {...props}
+                      />
+                    ),
+                    hr: (props) => <hr className="my-6 border-paper-line" {...props} />,
+                    code: CodeBlock,
+                    pre: ({ children }) => <>{children}</>,
+                    table: (props) => (
+                      <div className="my-4 overflow-x-auto rounded-control border border-paper-line">
+                        <table className="w-full text-sm text-left border-collapse" {...props} />
+                      </div>
+                    ),
+                    thead: (props) => <thead className="bg-paper-sheet font-mono text-[10px] uppercase tracking-[0.06em] text-paper-muted" {...props} />,
+                    tbody: (props) => <tbody className="divide-y divide-paper-line bg-paper-panel" {...props} />,
+                    tr: (props) => <tr className="transition-colors hover:bg-paper-sheet" {...props} />,
+                    th: (props) => (
+                      <th className="border-b border-r border-paper-line px-4 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-muted last:border-r-0" {...props} />
+                    ),
+                    td: (props) => (
+                      <td className="border-r border-paper-line px-4 py-3 last:border-r-0" {...props} />
+                    ),
+                    p: ({ children, ...props }) => {
+                      const hasBlockElement = Children.toArray(children).some(
+                        (child) => {
+                          if (isValidElement(child)) {
+                            if (child.type === 'div' || child.type === 'pre') return true;
+                            if (typeof child.type === 'function' && child.type === CodeBlock) return true;
+                            if (child.type === 'code' && child.props && !(child.props as any).inline) return true;
+                          }
+                          return false;
+                        }
+                      );
+
+                      if (hasBlockElement) {
+                        return <div {...props}>{children}</div>;
                       }
-                      return false;
-                    }
-                  );
 
-                  if (hasBlockElement) {
-                    return <div {...props}>{children}</div>;
-                  }
-
-                  return <p className="mb-4" {...props}>{children}</p>;
-                },
-                a: (props) => (
-                  <a
-                    {...props}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-paper-ink underline decoration-paper-line-strong underline-offset-2 hover:decoration-paper-ink"
-                  />
-                ),
-              }}
-              remarkPlugins={[remarkGfm, remarkMath]}
-              rehypePlugins={[rehypeKatex]}
-            >
-              {answerText || ''}
-            </ReactMarkdown>
+                      return <p className="mb-4" {...props}>{children}</p>;
+                    },
+                    a: (props) => (
+                      <a
+                        {...props}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-paper-ink underline decoration-paper-line-strong underline-offset-2 hover:decoration-paper-ink"
+                      />
+                    ),
+                  }}
+                  remarkPlugins={[remarkGfm, remarkMath]}
+                  rehypePlugins={[rehypeKatex]}
+                >
+                  {segment.content}
+                </ReactMarkdown>
+              );
+            })}
 
             {/* ChatGPT-style streaming cursor */}
             {isLoading && (

@@ -4,22 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Github, Menu, Search, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { Logo } from '@/components/ui/Logo';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { MAIN_NAV_ITEMS } from '@/config';
 import SettingsMenu from './SettingsMenu';
 import { useTopicsShell } from './TopicsShell';
-
-function isActivePath(pathname: string | null, href: string) {
-  if (!pathname) return false;
-  if (href === '/topics') return pathname === '/topics' || pathname.startsWith('/topics/');
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 function XLogo({ className }: { className?: string }) {
   return (
@@ -31,32 +18,6 @@ function XLogo({ className }: { className?: string }) {
     >
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
-  );
-}
-
-function VoiceNavItem({ className }: { className: string }) {
-  return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <button type="button" className={className}>
-          Voice
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="center"
-        sideOffset={6}
-        className="w-60 rounded-paper border-paper-line bg-paper-panel p-3 text-left text-paper-ink shadow-paper-pop"
-      >
-        <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
-          Coming soon
-        </p>
-        <p className="mt-1.5 max-w-[15rem] font-sans text-xs leading-5 text-paper-ink">
-          Voice interviews are being rebuilt for this workspace. Speak through
-          questions, hear feedback, and review everything in one place — landing
-          here soon.
-        </p>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
 
@@ -127,38 +88,6 @@ export default function TopicsTopbar() {
               Grok Interviews
             </span>
           </Link>
-        </div>
-
-        <div className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block">
-          <nav
-            className="pointer-events-auto flex items-center gap-1 rounded-control border border-paper-line bg-paper-sheet p-1 lg:-translate-x-[176px] xl:-translate-x-10"
-            aria-label="Primary"
-          >
-            {MAIN_NAV_ITEMS.map((item) => {
-              const active = isActivePath(pathname, item.href);
-              const itemClass = cn(
-                'rounded-[6px] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98]',
-                active
-                  ? 'bg-paper-accent text-paper-accent-ink shadow-paper-pop'
-                  : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
-              );
-
-              if (item.id === 'voice') {
-                return <VoiceNavItem key={item.id} className={itemClass} />;
-              }
-
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={itemClass}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
         </div>
 
         <div className="ml-auto flex items-center gap-1.5">
@@ -239,35 +168,6 @@ export default function TopicsTopbar() {
         </div>
       )}
 
-      <nav
-        className="paper-scroll flex items-center gap-1 overflow-x-auto border-t border-paper-line px-3 py-2 lg:hidden"
-        aria-label="Primary mobile"
-      >
-        {MAIN_NAV_ITEMS.map((item) => {
-          const active = isActivePath(pathname, item.href);
-          const itemClass = cn(
-            'flex-shrink-0 rounded-[6px] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
-            active
-              ? 'bg-paper-accent text-paper-accent-ink'
-              : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
-          );
-
-          if (item.id === 'voice') {
-            return <VoiceNavItem key={item.id} className={itemClass} />;
-          }
-
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={itemClass}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
     </div>
   );
 }

@@ -18,6 +18,7 @@ import {
   getCustomModel,
   getIncludeCode,
   hasCustomApiKey,
+  notifyAIConfigChanged,
   setAnswerDepth,
   setBaseUrl,
   setCustomApiKey,
@@ -93,6 +94,7 @@ export default function SettingsMenu() {
     }
     setBaseUrl(parsed.data);
     setBaseUrlInput(parsed.data);
+    notifyAIConfigChanged();
     toast.success('API endpoint saved');
   };
 
@@ -101,6 +103,7 @@ export default function SettingsMenu() {
     if (!modelId) return;
     setCustomModel(modelId);
     setModelInput(modelId);
+    notifyAIConfigChanged();
     toast.success('Model saved', { description: modelId });
   };
 
@@ -140,6 +143,7 @@ export default function SettingsMenu() {
         setCustomModel(modelInput.trim());
         setIsKeyStored(true);
         setApiKeyInput('');
+        notifyAIConfigChanged();
         toast.success('API key saved');
       } else {
         const data = await response.json();
@@ -162,6 +166,7 @@ export default function SettingsMenu() {
     setCustomApiKey('');
     setIsKeyStored(false);
     setApiKeyInput('');
+    notifyAIConfigChanged();
     toast.success('API key cleared');
   };
 
