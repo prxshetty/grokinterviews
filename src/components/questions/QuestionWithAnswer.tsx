@@ -7,7 +7,6 @@ import { ChevronUp, Eye, EyeOff, Copy, Check } from 'lucide-react';
 // Import custom hooks
 import { useQuestionAnswer, useQuestionProgress, useQuestionBookmark, useQuestionView } from '@/hooks/questions';
 import { useIsTabletOrSmaller } from '@/hooks/ui';
-import { useAuth } from '@/hooks/auth';
 
 // Import the new accordion components
 import {
@@ -127,8 +126,6 @@ function QuestionWithAnswerComponent({
     predefinedAnswer: question.answer_text || undefined
   });
 
-  const { user } = useAuth();
-
   const { isCompleted: isCompletedState, scrollProgress, toggleCompletion } = useQuestionProgress({
     questionId,
     topicId: actualTopicId || undefined,
@@ -138,8 +135,7 @@ function QuestionWithAnswerComponent({
     isExpanded: isExpandedState,
     hasAnswer: Boolean(generatedAnswer || question.answer_text),
     isStreaming: isGenerating,
-    onCompletionChange: onCompletionChange as (questionId: number, isCompleted: boolean, topicId?: number, categoryId?: number) => void,
-    userId: user?.id || undefined
+    onCompletionChange: onCompletionChange as (questionId: number, isCompleted: boolean, topicId?: number, categoryId?: number) => void
   });
 
   // Note: Completion status is now handled directly in useQuestionProgress hook

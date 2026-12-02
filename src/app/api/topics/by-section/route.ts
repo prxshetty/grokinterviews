@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { createClient, isNotFoundError } from '@/utils/supabase/server';
 import { createAdminClient, shouldUseAdminClient } from '@/utils/supabase/admin';
 
 export async function GET(request: NextRequest) {
@@ -28,8 +28,15 @@ export async function GET(request: NextRequest) {
       .eq('code', domain)
       .single();
 
-    if (domainError || !domainData) {
+    if (domainError && !isNotFoundError(domainError)) {
       console.error('Error fetching domain:', domainError);
+      return NextResponse.json(
+        { error: 'Content database unavailable' },
+        { status: 503 }
+      );
+    }
+
+    if (!domainData) {
       return NextResponse.json(
         { error: 'Domain not found' },
         { status: 404 }
@@ -44,8 +51,15 @@ export async function GET(request: NextRequest) {
       .eq('domain_id', domainData.id)
       .single();
 
-    if (sectionError || !sectionData) {
+    if (sectionError && !isNotFoundError(sectionError)) {
       console.error('Error fetching section:', sectionError);
+      return NextResponse.json(
+        { error: 'Content database unavailable' },
+        { status: 503 }
+      );
+    }
+
+    if (!sectionData) {
       return NextResponse.json(
         { error: 'Section not found' },
         { status: 404 }

@@ -58,7 +58,7 @@ export function useQuestionAnswer({
 
     const aiConfig = getAIConfig();
     if (!aiConfig) {
-      setError('Please configure your AI provider and API key in Account Settings');
+      setError('Please configure your AI provider and API key in Settings');
       toast.error('AI not configured. Go to Account > AI Settings to set up your API key.');
       return;
     }
@@ -93,11 +93,11 @@ export function useQuestionAnswer({
         console.error(`API error for question ${questionId}:`, errorData);
 
         if (errorData.requires_ai_config) {
-          setError('Please configure your AI provider and API key in Account Settings');
+          setError('Please configure your AI provider and API key in Settings');
           toast.error('AI not configured. Go to Account > AI Settings.');
         } else if (errorData.type === 'auth_error') {
-          setError('Invalid API key. Please check your API key in Account Settings.');
-          toast.error('Invalid API key. Please update it in Account Settings.');
+          setError('Invalid API key. Please check your API key in Settings.');
+          toast.error('Invalid API key. Please update it in Settings.');
         } else {
           throw new Error(errorData.error || response.statusText);
         }
@@ -127,7 +127,7 @@ export function useQuestionAnswer({
               setError(errorData.error || 'An error occurred while generating the answer.');
 
               if (errorData.type === 'auth_error') {
-                toast.error('Invalid API key. Please update it in Account Settings.');
+                toast.error('Invalid API key. Please update it in Settings.');
               } else if (errorData.type === 'rate_limit') {
                 toast.error('Rate limit exceeded. Please wait a moment and try again.');
               } else if (errorData.type === 'model_error') {

@@ -34,7 +34,7 @@ export default function AboutPage() {
               technical concepts and excel in your interviews.
             </p>
             <p>
-              Best of all, GrokInterviews is completely <strong>open source and free</strong>. We believe that high-quality
+              Best of all, GrokInterviews is completely <strong>open source and free</strong>, with no sign-in required. We believe that high-quality
               educational resources should be accessible to everyone, regardless of their background or financial status.
             </p>
           </div>

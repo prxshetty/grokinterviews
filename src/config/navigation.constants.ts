@@ -16,27 +16,23 @@ export interface NavItem {
   id: string;
   label: string;
   href: string;
-  authRequired?: boolean;
 }
 
 export const MAIN_NAV_ITEMS: NavItem[] = [
   {
     id: 'topics',
     label: 'Topics',
-    href: '/topics',
-    authRequired: false
+    href: '/topics'
   },
   {
     id: 'voice',
     label: 'Voice',
-    href: '/voice',
-    authRequired: false
+    href: '/voice'
   },
 
   {
     id: 'about',
     label: 'About',
-    href: '/about',
-    authRequired: false
+    href: '/about'
   }
 ]

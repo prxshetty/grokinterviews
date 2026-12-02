@@ -183,7 +183,7 @@ export const VoicePlayer = forwardRef<VoicePlayerRef, VoicePlayerProps>(({
     if (!text.trim() || isGeneratingRef.current) return;
 
     if (!aiConfig?.apiKey) {
-      const errorMessage = 'OpenAI API key required. Please configure your API key in Account Settings.';
+      const errorMessage = 'OpenAI API key required. Please configure your API key in Settings.';
       setError(errorMessage);
       onError?.(errorMessage);
       return;

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { useAuth } from '@/components/AuthProvider';
 import { toast } from 'sonner';
 import { VoiceOption } from '@/types/voice.types';
 import {
@@ -86,8 +85,6 @@ function convertStoredSession(stored: StoredVoiceSession): InterviewSession {
 }
 
 export function useInterviewData() {
-  const { user } = useAuth();
-
   const [sessions, setSessions] = useState<InterviewSession[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -126,7 +123,7 @@ export function useInterviewData() {
       hasFetchedDataRef.current = true;
       fetchSessionsRef.current();
     }
-  }, [user]);
+  }, []);
 
   const fetchScore = useCallback(async (sessionId: string) => {
     try {

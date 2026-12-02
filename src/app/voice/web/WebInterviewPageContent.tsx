@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { useAuth } from '@/components/AuthProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ControlButtons,
@@ -137,7 +136,6 @@ export default function WebInterviewPageContent() {
   const voiceRecorderRef = useRef<VoiceRecorderHeadlessRef | null>(null);
   const voicePageVisualizerRef = useRef<VoicePageWithVisualizerRef>(null);
 
-  const { user, loading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -477,10 +475,7 @@ export default function WebInterviewPageContent() {
     setSpeakingDetected(isSpeaking);
   }, [setRecordingActive, setSpeakingDetected]);
 
-  useEffect(() => {
-  }, [user, loading]);
-
-  if (loading || !imagesLoaded) {
+  if (!imagesLoaded) {
     return (
       <div className="min-h-screen">
         <LoadingSpinner

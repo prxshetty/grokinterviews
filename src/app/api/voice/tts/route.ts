@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: 'API key required. Please configure your OpenAI API key in Account Settings.', requires_ai_config: true },
+        { error: 'API key required. Please configure your OpenAI API key in Settings.', requires_ai_config: true },
         { status: 400 }
       );
     }
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
 
     if (errorMessage.includes('401') || errorMessage.includes('Unauthorized') || errorMessage.includes('invalid_api_key')) {
       return NextResponse.json(
-        { error: 'Invalid API key. Please check your OpenAI API key in Account Settings.', type: 'auth_error' },
+        { error: 'Invalid API key. Please check your OpenAI API key in Settings.', type: 'auth_error' },
         { status: 401 }
       );
     }

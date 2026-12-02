@@ -3,19 +3,8 @@
 import { useState, useEffect, useMemo, memo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useAuth } from '@/components/AuthProvider';
-import { useImagePreloader } from '@/hooks';
 
-import { LogOut, Menu, X, Settings, ChevronDown, MessageSquare, Bookmark } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Menu, X, Settings, MessageSquare, Bookmark } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -26,7 +15,7 @@ import {
 } from '@/components/ui/sheet';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import { Logo } from '@/components/ui/Logo';
-import { DEFAULT_AVATAR_URL, MAIN_NAV_ITEMS } from '@/config';
+import { MAIN_NAV_ITEMS } from '@/config';
 import { cn } from '@/lib/utils';
 
 
@@ -44,16 +33,13 @@ const MemoizedLogo = memo(({ isScrolled }: { isScrolled: boolean }) => (
 MemoizedLogo.displayName = 'MemoizedLogo';
 
 // Memoized navigation links to prevent re-renders
-const MemoizedNavLinks = memo(({ user }: { user: any }) => {
+const MemoizedNavLinks = memo(() => {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href;
 
   return (
     <div className="flex items-center space-x-8">
       {MAIN_NAV_ITEMS.map((item) => {
-        // Skip auth-required items if user is not logged in
-        if (item.authRequired && !user) return null;
-
         return (
           <Link
             key={item.id}
@@ -79,9 +65,6 @@ function MainNavigation({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-
-  // Use the shared auth state from the provider
-  const { user, profile, signOut, supabase, refreshAuth } = useAuth();
 
   // Optimized initialization with throttled scroll handler
   useEffect(() => {
@@ -111,61 +94,6 @@ function MainNavigation({ children }: { children: React.ReactNode }) {
       document.body.removeEventListener('scroll', handleScroll);
     };
   }, []);
-
-  // Optimize avatar fix with debouncing and memoization
-  const shouldFixAvatar = useMemo(() => {
-    // Always sync Google avatar URL to profile if it exists and is different
-    return user?.user_metadata?.avatar_url &&
-      (profile?.avatar_url !== user.user_metadata.avatar_url);
-  }, [user?.user_metadata?.avatar_url, profile?.avatar_url]);
-
-  useEffect(() => {
-    if (!shouldFixAvatar || !supabase || !user) return;
-
-    let timeoutId: NodeJS.Timeout;
-    const fixMissingAvatar = async () => {
-      try {
-        const { error } = await supabase
-          .from('profiles')
-          .update({ avatar_url: user.user_metadata.avatar_url })
-          .eq('id', user.id);
-
-        if (!error) {
-          // Debounce auth refresh to prevent excessive calls
-          timeoutId = setTimeout(() => refreshAuth(), 100);
-        }
-      } catch {
-        // Silent error handling for production
-      }
-    };
-
-    fixMissingAvatar();
-
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, [shouldFixAvatar, supabase, user, refreshAuth]);
-
-  // Memoize avatar URLs to prevent unnecessary preloader calls
-  const avatarUrls = useMemo(() => {
-    const urls = [DEFAULT_AVATAR_URL];
-    // Prioritize Google avatar URL
-    if (user?.user_metadata?.avatar_url?.trim()) {
-      urls.push(user.user_metadata.avatar_url);
-    }
-    if (profile?.avatar_url?.trim() && profile.avatar_url !== user?.user_metadata?.avatar_url) {
-      urls.push(profile.avatar_url);
-    }
-    return urls;
-  }, [profile?.avatar_url, user?.user_metadata?.avatar_url]);
-
-  useImagePreloader(avatarUrls, true);
-
-  const handleSignOut = async () => {
-    setIsMobileMenuOpen(false);
-    await signOut();
-    window.location.href = '/';
-  };
 
   // Use memoized logo component
   const logoElement = useMemo(() => (
@@ -279,9 +207,6 @@ function MainNavigation({ children }: { children: React.ReactNode }) {
                       <nav className="flex-1 px-6 py-8">
                         <div className="space-y-1">
                           {MAIN_NAV_ITEMS.map((item) => {
-                            // Skip auth-required items if user is not logged in
-                            if (item.authRequired && !user) return null;
-
                             return (
                               <SheetClose key={item.id} asChild>
                                 <Link
@@ -297,88 +222,42 @@ function MainNavigation({ children }: { children: React.ReactNode }) {
                         </div>
                       </nav>
 
-                      {/* User Section */}
+                      {/* Public links */}
                       <div className="px-6 py-6 border-t border-border/20">
-                        {user ? (
-                          <div className="space-y-4">
-                            <div className="flex items-center space-x-3">
-                              <Avatar className="h-10 w-10">
-                                <AvatarImage
-                                  src={user.user_metadata?.avatar_url || profile?.avatar_url || DEFAULT_AVATAR_URL}
-                                  alt={profile?.full_name || user.email || 'User'}
-                                />
-                                <AvatarFallback>
-                                  {profile?.full_name?.[0] || user.email?.[0] || 'U'}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-foreground truncate">
-                                  {profile?.full_name || user.email}
-                                </p>
-                                <p className="text-xs text-muted-foreground truncate">
-                                  {user.email}
-                                </p>
-                              </div>
-                            </div>
+                        <div className="space-y-2">
+                          <SheetClose asChild>
+                            <Link
+                              href="/settings"
+                              className="flex items-center w-full px-3 py-2 text-sm text-foreground hover:bg-accent/50 rounded-lg transition-colors"
+                            >
+                              <Settings className="mr-2 h-4 w-4" />
+                              Settings
+                            </Link>
+                          </SheetClose>
+                          <SheetClose asChild>
+                            <Link
+                              href="/bookmarks"
+                              className="flex items-center w-full px-3 py-2 text-sm text-foreground hover:bg-accent/50 rounded-lg transition-colors"
+                            >
+                              <Bookmark className="mr-2 h-4 w-4" />
+                              Bookmarks
+                            </Link>
+                          </SheetClose>
+                          <SheetClose asChild>
+                            <Link
+                              href="/transcripts"
+                              className="flex items-center w-full px-3 py-2 text-sm text-foreground hover:bg-accent/50 rounded-lg transition-colors"
+                            >
+                              <MessageSquare className="mr-2 h-4 w-4" />
+                              Transcripts
+                            </Link>
+                          </SheetClose>
+                        </div>
 
-                            <div className="space-y-2">
-                              <SheetClose asChild>
-                                <Link
-                                  href="/account"
-                                  className="flex items-center w-full px-3 py-2 text-sm text-foreground hover:bg-accent/50 rounded-lg transition-colors"
-                                >
-                                  <Settings className="mr-2 h-4 w-4" />
-                                  Settings
-                                </Link>
-                              </SheetClose>
-                              <SheetClose asChild>
-                                <Link
-                                  href="/bookmarks"
-                                  className="flex items-center w-full px-3 py-2 text-sm text-foreground hover:bg-accent/50 rounded-lg transition-colors"
-                                >
-                                  <Bookmark className="mr-2 h-4 w-4" />
-                                  Bookmarks
-                                </Link>
-                              </SheetClose>
-                              <SheetClose asChild>
-                                <Link
-                                  href="/transcripts"
-                                  className="flex items-center w-full px-3 py-2 text-sm text-foreground hover:bg-accent/50 rounded-lg transition-colors"
-                                >
-                                  <MessageSquare className="mr-2 h-4 w-4" />
-                                  Transcripts
-                                </Link>
-                              </SheetClose>
-                            </div>
-
-                            {/* Bottom action bar */}
-                            <div className="flex items-center justify-between w-full px-3 py-2 mt-4">
-                              <ThemeSwitcher />
-                              <button
-                                onClick={handleSignOut}
-                                className="flex items-center justify-center p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-colors"
-                                aria-label="Sign Out"
-                              >
-                                <LogOut className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="space-y-3">
-                            <SheetClose asChild>
-                              <Link href="/signin?mode=signin" className="w-full">
-                                <Button variant="default" className="w-full">
-                                  Sign In
-                                </Button>
-                              </Link>
-                            </SheetClose>
-
-                            {/* Bottom action bar */}
-                            <div className="flex items-center justify-start w-full px-3 py-2 mt-4">
-                              <ThemeSwitcher />
-                            </div>
-                          </div>
-                        )}
+                        {/* Bottom action bar */}
+                        <div className="flex items-center justify-start w-full px-3 py-2 mt-4">
+                          <ThemeSwitcher />
+                        </div>
                       </div>
                     </div>
                   </SheetContent>
@@ -387,93 +266,33 @@ function MainNavigation({ children }: { children: React.ReactNode }) {
 
               {/* Desktop Navigation - Memoized */}
               <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:flex">
-                <MemoizedNavLinks user={user} />
+                <MemoizedNavLinks />
               </div>
 
-              {/* User Section - Right aligned */}
-              <div className="hidden lg:flex lg:items-center lg:space-x-4">
-                {user ? (
-                  <>
-
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button aria-label="User menu" className="flex items-center space-x-1.5 text-sm font-medium text-foreground/80 hover:text-foreground transition-colors group">
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage
-                              src={user.user_metadata?.avatar_url || profile?.avatar_url || DEFAULT_AVATAR_URL}
-                              alt={profile?.full_name || user.email || 'User'}
-                            />
-                            <AvatarFallback>
-                              {profile?.full_name?.[0] || user.email?.[0] || 'U'}
-                            </AvatarFallback>
-                          </Avatar>
-                          <ChevronDown className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100 transition-all ease-in-out group-data-[state=open]:rotate-180" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-56">
-                        <div className="px-2 py-3">
-                          <div className="flex items-center space-x-3">
-                            <Avatar className="h-10 w-10">
-                              <AvatarImage
-                                src={user.user_metadata?.avatar_url || profile?.avatar_url || DEFAULT_AVATAR_URL}
-                                alt={profile?.full_name || user.email || 'User'}
-                              />
-                              <AvatarFallback>
-                                {profile?.full_name?.[0] || user.email?.[0] || 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-foreground truncate">
-                                {profile?.full_name || user.email}
-                              </p>
-                              <p className="text-xs text-muted-foreground truncate">
-                                {user.email}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem asChild>
-                          <Link href="/account" className="flex items-center">
-                            <Settings className="mr-2 h-4 w-4" />
-                            Settings
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link href="/bookmarks" className="flex items-center">
-                            <Bookmark className="mr-2 h-4 w-4" />
-                            Bookmarks
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link href="/transcripts" className="flex items-center">
-                            <MessageSquare className="mr-2 h-4 w-4" />
-                            Transcripts
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <div className="p-2 flex items-center justify-between">
-                          <ThemeSwitcher />
-                          <button
-                            onClick={handleSignOut}
-                            className="flex items-center justify-center h-8 w-8 rounded-full hover:bg-red-100 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors"
-                            aria-label="Sign Out"
-                          >
-                            <LogOut className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </>
-                ) : (
-                  <div className="flex items-center space-x-2">
-                    <Link href="/signin?mode=signin">
-                      <Button variant="default" size="sm">
-                        Sign In
-                      </Button>
-                    </Link>
-                  </div>
-                )}
+              {/* Quick links - Right aligned */}
+              <div className="hidden lg:flex lg:items-center lg:space-x-1">
+                <Link
+                  href="/settings"
+                  aria-label="Settings"
+                  className="flex items-center justify-center h-9 w-9 rounded-full text-foreground/70 hover:text-foreground hover:bg-accent/50 transition-colors"
+                >
+                  <Settings className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/bookmarks"
+                  aria-label="Bookmarks"
+                  className="flex items-center justify-center h-9 w-9 rounded-full text-foreground/70 hover:text-foreground hover:bg-accent/50 transition-colors"
+                >
+                  <Bookmark className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/transcripts"
+                  aria-label="Transcripts"
+                  className="flex items-center justify-center h-9 w-9 rounded-full text-foreground/70 hover:text-foreground hover:bg-accent/50 transition-colors"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                </Link>
+                <ThemeSwitcher />
               </div>
             </div>
           </div>

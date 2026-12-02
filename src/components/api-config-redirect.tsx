@@ -2,20 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useAuth } from '@/components/AuthProvider';
 import { isAIConfigured } from '@/utils/ai-config-storage';
 
 const EXCLUDED_PATHS = [
-    '/account',
-    '/signin',
-    '/signup',
+    '/settings',
     '/privacy',
     '/terms',
     '/about',
 ];
 
 export function APIConfigRedirect() {
-    const { user, loading } = useAuth();
     const router = useRouter();
     const pathname = usePathname();
     const [mounted, setMounted] = useState(false);
@@ -26,8 +22,7 @@ export function APIConfigRedirect() {
 
 
     useEffect(() => {
-        if (!mounted || loading) return;
-        if (!user) return;
+        if (!mounted) return;
 
         const isExcluded = EXCLUDED_PATHS.some(path =>
             pathname === path || pathname?.startsWith(`${path}/`)
@@ -40,9 +35,9 @@ export function APIConfigRedirect() {
 
         if (!isAIConfigured() && !hasBeenRedirected) {
             sessionStorage.setItem('grok_api_redirected', 'true');
-            router.push('/account');
+            router.push('/settings');
         }
-    }, [user, loading, pathname, router, mounted]);
+    }, [pathname, router, mounted]);
 
     return null;
 }

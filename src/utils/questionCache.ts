@@ -9,17 +9,8 @@ interface QuestionCompletionData {
 class QuestionCacheService {
   private static readonly STORAGE_KEY = 'grok_question_progress';
 
-  private userId: string | undefined;
-
-  setUserId(userId: string | undefined): void {
-    this.userId = userId;
-  }
-
   private getStorageKey(): string {
-    // Always use user-specific key if userId is available
-    return this.userId
-      ? `${QuestionCacheService.STORAGE_KEY}_${this.userId}`
-      : QuestionCacheService.STORAGE_KEY;
+    return QuestionCacheService.STORAGE_KEY;
   }
 
   private getStorageData(): Map<number, QuestionCompletionData> {
@@ -102,11 +93,7 @@ class QuestionCacheService {
   clearCache(): void {
     if (typeof window === 'undefined') return;
 
-    // Clear current user's cache
     localStorage.removeItem(this.getStorageKey());
-
-    // Also clear legacy base key if it exists
-    localStorage.removeItem(QuestionCacheService.STORAGE_KEY);
 
     // Clean up any orphaned category/topic progress keys (legacy cleanup)
     const keysToRemove = Object.keys(localStorage).filter(key =>

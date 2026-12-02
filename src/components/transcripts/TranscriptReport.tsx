@@ -175,7 +175,7 @@ export function TranscriptReport({
 
           {!apiKey && (
             <p className="text-muted-foreground text-xs mt-3">
-              Configure your API key in Account Settings
+              Configure your API key in Settings
             </p>
           )}
         </div>

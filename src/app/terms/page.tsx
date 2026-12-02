@@ -91,16 +91,16 @@ export default function TermsOfService() {
         </section>
 
         <section style={sectionStyle}>
-          <h2 style={h2Style}>3. User Account and Registration</h2>
+          <h2 style={h2Style}>3. No Accounts Required</h2>
 
-          <h3 style={h3Style}>3.1 Account Creation</h3>
-          <p style={pStyle}>You may create an account through Google OAuth authentication. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account.</p>
+          <h3 style={h3Style}>3.1 Guest Access</h3>
+          <p style={pStyle}>GrokInterviews requires no registration and no sign-in. You may use the service directly as a guest.</p>
 
-          <h3 style={h3Style}>3.2 Account Information</h3>
-          <p style={pStyle}>You agree to provide accurate, current, and complete information during the registration process and to update such information to keep it accurate, current, and complete.</p>
+          <h3 style={h3Style}>3.2 Your API Keys</h3>
+          <p style={pStyle}>AI features use API keys that you provide and that are stored in your own browser. You are responsible for keeping your API keys confidential and for all usage incurred under them.</p>
 
-          <h3 style={h3Style}>3.3 Account Security</h3>
-          <p style={pStyle}>You are solely responsible for your account and the security of your device. We cannot and will not be liable for any loss or damage arising from your failure to comply with this security obligation.</p>
+          <h3 style={h3Style}>3.3 Device Security</h3>
+          <p style={pStyle}>You are solely responsible for the security of your device. We cannot and will not be liable for any loss or damage arising from your failure to comply with this security obligation.</p>
         </section>
 
         <section style={sectionStyle}>
@@ -123,7 +123,6 @@ export default function TermsOfService() {
             <li style={liStyle}>Use any automated system to access the service in a manner that sends more requests than reasonably necessary</li>
             <li style={liStyle}>Reverse engineer, decompile, or attempt to extract source code from our service</li>
             <li style={liStyle}>Share, distribute, or resell our content without explicit permission</li>
-            <li style={liStyle}>Create accounts through unauthorized means or for fraudulent purposes</li>
             <li style={liStyle}>Interfere with or disrupt our service or servers</li>
           </ul>
         </section>
@@ -144,7 +143,7 @@ export default function TermsOfService() {
         <section style={sectionStyle}>
           <h2 style={h2Style}>6. Privacy and Data Protection</h2>
           <p style={pStyle}>Your privacy is important to us. Our collection and use of personal information is governed by our Privacy Policy, which is incorporated into these Terms by reference. By using our service, you consent to our Privacy Policy.</p>
-          <p style={pStyle}>We do not collect or store your learning data, progress, or bookmarks on our servers; this information remains in your browser's local storage. We only store your email for authentication purposes.</p>
+          <p style={pStyle}>We do not require accounts and do not collect or store your learning data, progress, or bookmarks on our servers; this information remains in your browser's local storage.</p>
         </section>
 
         <section style={sectionStyle}>

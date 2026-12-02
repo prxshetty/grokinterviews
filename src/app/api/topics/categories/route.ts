@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { createClient, isNotFoundError } from '@/utils/supabase/server';
 import { createAdminClient, shouldUseAdminClient } from '@/utils/supabase/admin';
 import { GET as dbGet } from './db-route';
 
@@ -21,7 +21,15 @@ export async function GET(request: NextRequest) {
         .eq('id', categoryId)
         .single();
 
-      if (error || !category) {
+      if (error && !isNotFoundError(error)) {
+        console.error(`Error fetching category ${categoryId}:`, error);
+        return NextResponse.json(
+          { error: 'Content database unavailable' },
+          { status: 503 }
+        );
+      }
+
+      if (!category) {
         return NextResponse.json(
           { error: `Category ${categoryId} not found` },
           { status: 404 }

@@ -2,7 +2,6 @@
 
 import { PropsWithChildren } from 'react'
 import ThemeAnimationProvider from '@/components/theme-animation-provider'
-import { AuthProvider } from '@/components/AuthProvider'
 import { APIConfigRedirect } from '@/components/api-config-redirect'
 import { ConditionalLayout } from '@/components/layout/ConditionalLayout'
 import { Toaster } from '@/components/ui/sonner'
@@ -12,13 +11,11 @@ import { Analytics } from '@vercel/analytics/react'
 export default function ClientProviders({ children }: PropsWithChildren<{}>) {
   return (
     <ThemeAnimationProvider>
-      <AuthProvider>
-        <APIConfigRedirect />
-        <ConditionalLayout>{children}</ConditionalLayout>
-        <Toaster />
-        <SpeedInsights />
-        <Analytics />
-      </AuthProvider>
+      <APIConfigRedirect />
+      <ConditionalLayout>{children}</ConditionalLayout>
+      <Toaster />
+      <SpeedInsights />
+      <Analytics />
     </ThemeAnimationProvider>
   )
 }

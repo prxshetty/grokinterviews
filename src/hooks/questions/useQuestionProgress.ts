@@ -12,7 +12,6 @@ interface UseQuestionProgressProps {
   hasAnswer: boolean;
   isStreaming?: boolean;
   onCompletionChange: ((questionId: number, isCompleted: boolean, topicId?: number, categoryId?: number) => void) | undefined;
-  userId?: string | undefined;
 }
 
 interface UseQuestionProgressReturn {
@@ -31,19 +30,17 @@ export function useQuestionProgress({
   isExpanded,
   hasAnswer,
   isStreaming = false,
-  onCompletionChange,
-  userId
+  onCompletionChange
 }: UseQuestionProgressProps): UseQuestionProgressReturn {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Set user ID on questionCache and check if question is already completed on mount using cache
+  // Check if question is already completed on mount using cache
   useEffect(() => {
-    questionCache.setUserId(userId);
     const isCompletedFromCache = questionCache.isQuestionCompleted(questionId);
     setIsCompleted(isCompletedFromCache);
-  }, [questionId, userId]);
+  }, [questionId]);
 
   useEffect(() => {
     const answerElement = answerRef.current;

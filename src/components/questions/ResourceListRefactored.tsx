@@ -13,7 +13,7 @@ import { ResourceCard } from './ResourceCard';
 
 // Import custom hooks
 import { useResources, useResourceTabs } from '@/hooks/data';
-import { useAuth, useUserPreferences } from '@/hooks/auth';
+import { DEFAULT_USER_PREFERENCES } from '@/types/resources.types';
 import { usePdfMetadata } from '@/hooks/data/usePdfMetadata';
 
 interface ResourceListProps {
@@ -72,13 +72,7 @@ export function ResourceList({
     subcategoryId: subcategoryId || null
   });
 
-  const { user } = useAuth();
-  const isLoggedIn = !!user;
-
-  const { preferences, loading: loadingPrefs } = useUserPreferences({
-    isLoggedIn,
-    userId: user?.id || null
-  });
+  const preferences = DEFAULT_USER_PREFERENCES;
 
   // Enhance PDF resources with metadata
   const { enhancedResources, error: pdfError } = usePdfMetadata(
@@ -106,7 +100,7 @@ export function ResourceList({
   }, [activeTab]);
 
   // Loading states
-  if (loadingData || loadingPrefs) {
+  if (loadingData) {
     return (
       <div className="flex justify-center items-center h-64">
         <InlineLoadingSpinner />

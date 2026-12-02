@@ -18,7 +18,7 @@ export const GROK_INTERVIEW_FAQ_ITEMS: FaqItem[] = [
     id: 'faq-grok-2',
     question: 'Is GrokInterviews free to use?',
     answer:
-      'GrokInterviews is completely free to use. You can use the platform freely by bringing your own API keys. We believe in democratizing access to interview preparation tools.',
+      'GrokInterviews is completely free to use with no sign-in required. You can use the platform freely by bringing your own API keys. We believe in democratizing access to interview preparation tools.',
   },
   {
     id: 'faq-grok-3',
