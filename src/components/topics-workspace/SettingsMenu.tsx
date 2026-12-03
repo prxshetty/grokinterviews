@@ -34,10 +34,10 @@ const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: 'system', label: 'System' },
 ];
 
-const DEPTH_OPTIONS: { value: AnswerDepth; label: string }[] = [
-  { value: 'brief', label: 'Brief' },
-  { value: 'standard', label: 'Standard' },
-  { value: 'comprehensive', label: 'Comprehensive' },
+const DEPTH_OPTIONS: { value: AnswerDepth; label: string; hint: string }[] = [
+  { value: 'brief', label: 'Short', hint: 'Concise answer' },
+  { value: 'standard', label: 'Balanced', hint: 'Key details and examples' },
+  { value: 'comprehensive', label: 'Full', hint: 'In-depth answer with visuals' },
 ];
 
 const labelClass =
@@ -68,7 +68,7 @@ export default function SettingsMenu() {
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
   const [isKeyStored, setIsKeyStored] = useState(false);
-  const [isSavingKey, setIsSavingKey] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [answerDepth, setAnswerDepthState] = useState<AnswerDepth>('standard');
   const [includeCode, setIncludeCodeState] = useState(true);
 
@@ -84,81 +84,75 @@ export default function SettingsMenu() {
 
   const activeTheme = mounted ? theme : undefined;
 
-  const handleSaveBaseUrl = () => {
-    const parsed = aiBaseUrlSchema.safeParse(baseUrlInput);
-    if (!parsed.success) {
-      toast.error('Invalid base URL', {
-        description: parsed.error.issues[0]?.message,
+  const handleSave = async () => {
+    const baseUrl = baseUrlInput.trim();
+    const model = modelInput.trim();
+    const key = apiKeyInput.trim();
+
+    if (!baseUrl && !model && !key) return;
+
+    let parsedBaseUrl: string | null = null;
+    if (baseUrl) {
+      const parsed = aiBaseUrlSchema.safeParse(baseUrl);
+      if (!parsed.success) {
+        toast.error('Invalid base URL', {
+          description: parsed.error.issues[0]?.message,
+        });
+        return;
+      }
+      parsedBaseUrl = parsed.data;
+    }
+
+    if (key && !parsedBaseUrl) {
+      toast.error('Base URL required', {
+        description: 'Add an endpoint to verify the API key.',
       });
       return;
     }
-    setBaseUrl(parsed.data);
-    setBaseUrlInput(parsed.data);
-    notifyAIConfigChanged();
-    toast.success('API endpoint saved');
-  };
-
-  const handleSaveModel = () => {
-    const modelId = modelInput.trim();
-    if (!modelId) return;
-    setCustomModel(modelId);
-    setModelInput(modelId);
-    notifyAIConfigChanged();
-    toast.success('Model saved', { description: modelId });
-  };
-
-  const handleSaveApiKey = async () => {
-    const keyToTest = apiKeyInput.trim();
-    if (!keyToTest) return;
-
-    const parsedBaseUrl = aiBaseUrlSchema.safeParse(baseUrlInput);
-    if (!parsedBaseUrl.success) {
-      toast.error('Invalid base URL', {
-        description: parsedBaseUrl.error.issues[0]?.message,
-      });
-      return;
-    }
-    if (!modelInput.trim()) {
+    if (key && !model) {
       toast.error('Model required', {
         description: 'Add the model ID you want to use.',
       });
       return;
     }
 
-    setIsSavingKey(true);
+    setIsSaving(true);
     try {
-      const response = await fetch('/api/test-ai-connection', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          apiKey: keyToTest,
-          baseUrl: parsedBaseUrl.data,
-          model: modelInput.trim(),
-        }),
-      });
+      if (key) {
+        const response = await fetch('/api/test-ai-connection', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ apiKey: key, baseUrl: parsedBaseUrl, model }),
+        });
+        if (!response.ok) {
+          const data = await response.json();
+          toast.error('Connection failed', {
+            description:
+              data.error ||
+              'Could not verify your API key. Please check it and try again.',
+          });
+          return;
+        }
+      }
 
-      if (response.ok) {
-        setBaseUrl(parsedBaseUrl.data);
-        setCustomApiKey(keyToTest);
-        setCustomModel(modelInput.trim());
+      if (parsedBaseUrl) {
+        setBaseUrl(parsedBaseUrl);
+        setBaseUrlInput(parsedBaseUrl);
+      }
+      if (model) setCustomModel(model);
+      if (key) {
+        setCustomApiKey(key);
         setIsKeyStored(true);
         setApiKeyInput('');
-        notifyAIConfigChanged();
-        toast.success('API key saved');
-      } else {
-        const data = await response.json();
-        toast.error('Connection failed', {
-          description:
-            data.error ||
-            'Could not verify your API key. Please check it and try again.',
-        });
       }
+      notifyAIConfigChanged();
+      toast.success('Settings saved');
     } catch {
       toast.error('Error', {
-        description: 'An unexpected error occurred while testing the connection.',
+        description: 'An unexpected error occurred while saving your settings.',
       });
     } finally {
-      setIsSavingKey(false);
+      setIsSaving(false);
     }
   };
 
@@ -199,77 +193,8 @@ export default function SettingsMenu() {
         className="w-[min(92vw,340px)] rounded-paper border-paper-line bg-paper-panel p-3 text-paper-ink shadow-paper-pop"
       >
         <div className={sectionClass}>
-          <p className={labelClass}>Theme</p>
-          <div className="flex gap-1">
-            {THEME_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={(event) =>
-                  switchThemeFromElement(option.value, event.currentTarget)
-                }
-                aria-pressed={activeTheme === option.value}
-                className={cn(
-                  chipBase,
-                  'flex-1',
-                  activeTheme === option.value ? chipActive : chipIdle
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={sectionClass}>
-          <p className={labelClass}>API endpoint</p>
-          <p className="font-sans text-[10px] leading-4 text-paper-muted">
-            Any OpenAI-compatible base URL and model ID.
-          </p>
-          <div className="flex gap-1">
-            <input
-              type="url"
-              value={baseUrlInput}
-              onChange={(event) => setBaseUrlInput(event.target.value)}
-              onKeyDown={stopMenuKeydown}
-              placeholder="https://api.example.com/v1"
-              aria-label="API base URL"
-              spellCheck={false}
-              className={fieldClass}
-            />
-            <button
-              type="button"
-              onClick={handleSaveBaseUrl}
-              className="h-8 rounded-control border border-paper-line px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong"
-            >
-              Save
-            </button>
-          </div>
-          <div className="flex gap-1">
-            <input
-              type="text"
-              value={modelInput}
-              onChange={(event) => setModelInput(event.target.value)}
-              onKeyDown={stopMenuKeydown}
-              placeholder="Model ID"
-              aria-label="Model ID"
-              spellCheck={false}
-              className={fieldClass}
-            />
-            <button
-              type="button"
-              onClick={handleSaveModel}
-              disabled={!modelInput.trim()}
-              className="h-8 rounded-control border border-paper-line px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-ink transition-colors hover:border-paper-line-strong disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Save
-            </button>
-          </div>
-        </div>
-
-        <div className={sectionClass}>
           <div className="flex items-center justify-between">
-            <p className={labelClass}>API key</p>
+            <p className={labelClass}>API</p>
             {isKeyStored && (
               <span className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.08em] text-paper-muted">
                 <Check className="h-3 w-3" aria-hidden="true" />
@@ -277,13 +202,33 @@ export default function SettingsMenu() {
               </span>
             )}
           </div>
+          <input
+            type="url"
+            value={baseUrlInput}
+            onChange={(event) => setBaseUrlInput(event.target.value)}
+            onKeyDown={stopMenuKeydown}
+            placeholder="Base URL"
+            aria-label="API base URL"
+            spellCheck={false}
+            className={fieldClass}
+          />
+          <input
+            type="text"
+            value={modelInput}
+            onChange={(event) => setModelInput(event.target.value)}
+            onKeyDown={stopMenuKeydown}
+            placeholder="Model"
+            aria-label="Model ID"
+            spellCheck={false}
+            className={fieldClass}
+          />
           <div className="relative">
             <input
               type={showApiKey ? 'text' : 'password'}
               value={apiKeyInput}
               onChange={(event) => setApiKeyInput(event.target.value)}
               onKeyDown={stopMenuKeydown}
-              placeholder={isKeyStored ? 'Key stored - enter new key' : 'Enter API key'}
+              placeholder={isKeyStored ? 'New key' : 'API key'}
               aria-label="API key"
               autoComplete="off"
               className={cn(fieldClass, 'pr-8')}
@@ -304,11 +249,14 @@ export default function SettingsMenu() {
           <div className="flex gap-1">
             <button
               type="button"
-              onClick={handleSaveApiKey}
-              disabled={!apiKeyInput.trim() || isSavingKey}
-              className="flex h-7 flex-1 items-center justify-center gap-1 rounded-control bg-paper-accent px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={handleSave}
+              disabled={
+                isSaving ||
+                (!baseUrlInput.trim() && !modelInput.trim() && !apiKeyInput.trim())
+              }
+              className="flex h-8 flex-1 items-center justify-center gap-1 rounded-control bg-paper-accent px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-accent-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSavingKey ? (
+              {isSaving ? (
                 <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
               ) : (
                 'Save'
@@ -318,7 +266,7 @@ export default function SettingsMenu() {
               <button
                 type="button"
                 onClick={handleClearApiKey}
-                className="h-7 rounded-control border border-paper-line px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-danger transition-colors hover:border-paper-line-strong"
+                className="h-8 rounded-control border border-paper-line px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-paper-danger transition-colors hover:border-paper-line-strong"
               >
                 Clear
               </button>
@@ -330,9 +278,29 @@ export default function SettingsMenu() {
           <p className={labelClass}>Preferences</p>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] text-paper-muted">
-                Answer depth
-              </span>
+              <span className="font-mono text-[10px] text-paper-muted">Theme</span>
+              <div className="flex gap-1">
+                {THEME_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={(event) =>
+                      switchThemeFromElement(option.value, event.currentTarget)
+                    }
+                    aria-pressed={activeTheme === option.value}
+                    className={cn(
+                      chipBase,
+                      'px-1.5 text-[9px]',
+                      activeTheme === option.value ? chipActive : chipIdle
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] text-paper-muted">Depth</span>
               <div className="flex gap-1">
                 {DEPTH_OPTIONS.map((option) => (
                   <button
@@ -340,6 +308,8 @@ export default function SettingsMenu() {
                     type="button"
                     onClick={() => handleDepthChange(option.value)}
                     aria-pressed={answerDepth === option.value}
+                    aria-label={`${option.label}: ${option.hint}`}
+                    title={option.hint}
                     className={cn(
                       chipBase,
                       'px-1.5 text-[9px]',
@@ -352,9 +322,7 @@ export default function SettingsMenu() {
               </div>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] text-paper-muted">
-                Include code snippets
-              </span>
+              <span className="font-mono text-[10px] text-paper-muted">Code</span>
               <button
                 type="button"
                 role="switch"

@@ -80,21 +80,9 @@ export default function TopicsTopbar() {
 
         <div className="ml-auto flex items-center gap-1.5">
           {isWorkspace && (
-            <button
-              type="button"
-              onClick={openNav}
-              id="topics-nav-trigger"
-              aria-label={
-                learnerLabel
-                  ? `${learnerLabel}. Open course navigation`
-                  : 'Open course navigation'
-              }
-              title={
-                learnerLabel
-                  ? `${learnerLabel} · Open course navigation`
-                  : 'Open course navigation'
-              }
-              className="flex h-9 items-center gap-1.5 rounded-control border border-paper-line bg-paper-panel px-2 text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink active:scale-[0.97]"
+            <div
+              title={learnerLabel ?? undefined}
+              className="flex h-9 items-center gap-1.5 rounded-control border border-paper-line bg-paper-panel px-2 text-paper-muted"
             >
               <Users className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
               {learnerLabel ? (
@@ -102,7 +90,7 @@ export default function TopicsTopbar() {
                   {visitors?.toLocaleString('en-US')}
                 </span>
               ) : null}
-            </button>
+            </div>
           )}
 
           <SettingsMenu />

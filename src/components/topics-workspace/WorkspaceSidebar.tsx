@@ -506,12 +506,7 @@ export default function WorkspaceSidebar({
   const closeNav = useCallback(() => {
     setNavOpen(false);
     window.setTimeout(() => {
-      const menuTrigger = document.getElementById('topics-menu-trigger');
-      const trigger =
-        menuTrigger && menuTrigger.getClientRects().length > 0
-          ? menuTrigger
-          : document.getElementById('topics-nav-trigger');
-      trigger?.focus();
+      document.getElementById('topics-menu-trigger')?.focus();
     }, 0);
   }, [setNavOpen]);
 
