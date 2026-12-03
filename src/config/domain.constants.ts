@@ -65,6 +65,16 @@ export const DOMAIN_OPTIONS: DomainOption[] = [
   }
 ];
 
+// Soft fills + ink colors for the domain folder icons, drawn from the same
+// palette as the workspace badges and buttons.
+export const DOMAIN_FOLDER_COLORS: Record<string, { fill: string; ink: string }> = {
+  ai: { fill: 'var(--paper-callout)', ink: 'var(--paper-callout-ink)' },
+  ml: { fill: 'var(--difficulty-beginner-bg)', ink: 'var(--difficulty-beginner-ink)' },
+  sdesign: { fill: 'var(--paper-accent)', ink: 'var(--paper-accent-ink)' },
+  dsa: { fill: 'var(--difficulty-intermediate-bg)', ink: 'var(--difficulty-intermediate-ink)' },
+  webdev: { fill: 'var(--domain-webdev-fill)', ink: 'var(--domain-webdev-ink)' },
+};
+
 // Helper function to get full domain name from slug
 export const getDomainLabel = (domainId: string): string => {
   const domain = DOMAIN_OPTIONS.find(d => d.id === domainId);

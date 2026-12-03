@@ -37,8 +37,8 @@ export default function TopicsShell({ children }: { children: ReactNode }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
+    // Keep the course drawer open across domain routes; only its content changes.
     setFilterQuery('');
-    setNavOpen(false);
     setSettingsOpen(false);
   }, [pathname]);
 

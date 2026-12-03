@@ -780,6 +780,8 @@ button {
     --paper-accent: #cfe3b2;
     --paper-accent-strong: #b9d494;
     --paper-accent-ink: #2f3d1f;
+    --domain-webdev-fill: #e0e0f4;
+    --domain-webdev-ink: #3b3a66;
     --paper-callout: #e7ddf5;
     --paper-callout-ink: #3d2f4f;
     --paper-danger: #e5534b;
@@ -805,6 +807,8 @@ button {
     --paper-accent: #3f4c2b;
     --paper-accent-strong: #556039;
     --paper-accent-ink: #efe6d6;
+    --domain-webdev-fill: #3a3a5c;
+    --domain-webdev-ink: #e0e0f4;
     --paper-callout: #493563;
     --paper-callout-ink: #efe6d6;
     --paper-danger: #e5534b;

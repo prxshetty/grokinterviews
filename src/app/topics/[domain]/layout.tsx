@@ -19,11 +19,9 @@ export default async function DomainLayout({ children, params }: Props) {
     notFound();
   }
 
-  return (
-    <div data-domain={domain}>
-      {children}
-    </div>
-  );
+  // No wrapper element: it would be a flex sibling of the persistent
+  // workspace and steal height from the full-screen cards.
+  return children;
 }
 
 // Generate static paths for common domains

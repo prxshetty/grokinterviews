@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Folder, FolderOpen, Loader2, RotateCw, Search, X } from 'lucide-react';
-import { DOMAIN_OPTIONS, getDomainLabel } from '@/config/domain.constants';
+import { DOMAIN_FOLDER_COLORS, DOMAIN_OPTIONS, getDomainLabel } from '@/config/domain.constants';
 import {
   Sheet,
   SheetContent,
@@ -58,16 +58,15 @@ interface SidebarTreeProps {
 }
 
 function DomainFolder({ domainId, expanded }: { domainId: string; expanded: boolean }) {
-  const domain = DOMAIN_OPTIONS.find((item) => item.id === domainId);
-  if (!domain) return null;
+  const colors = DOMAIN_FOLDER_COLORS[domainId];
+  if (!colors) return null;
 
   const Icon = expanded ? FolderOpen : Folder;
 
   return (
     <Icon
       className="h-4 w-4 flex-shrink-0"
-      style={{ color: domain.progressColor }}
-      fill={`${domain.progressColor}33`}
+      style={{ color: colors.ink, fill: colors.fill }}
       aria-hidden="true"
     />
   );
@@ -231,11 +230,7 @@ export function SidebarTree({
                   {rowContent}
                 </button>
               ) : (
-                <Link
-                  href={`/topics/${item.id}`}
-                  {...(onNavigate ? { onClick: onNavigate } : {})}
-                  className={rowClass}
-                >
+                <Link href={`/topics/${item.id}`} className={rowClass}>
                   {rowContent}
                 </Link>
               )}
@@ -426,7 +421,6 @@ export default function WorkspaceSidebar({
   className,
   ...props
 }: WorkspaceSidebarProps) {
-  const pathname = usePathname();
   const router = useRouter();
   const { filterQuery, navOpen, setNavOpen } = useTopicsShell();
   const [isCurrentDomainCollapsed, setCurrentDomainCollapsed] = useState(false);
@@ -520,13 +514,6 @@ export default function WorkspaceSidebar({
       trigger?.focus();
     }, 0);
   }, [setNavOpen]);
-
-  const lastPathnameRef = useRef(pathname);
-  useEffect(() => {
-    if (lastPathnameRef.current === pathname) return;
-    lastPathnameRef.current = pathname;
-    if (navOpen) closeNav();
-  }, [pathname, navOpen, closeNav]);
 
   return (
     <>

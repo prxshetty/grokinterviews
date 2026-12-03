@@ -95,41 +95,26 @@ export default function WorkspaceMain({
       ?.scrollTo({ top: 0, behavior: 'auto' });
   }, [workspace.activeSectionId, workspace.activeTopicId, question?.id]);
 
+  // One placeholder for every "nothing selected yet" state — loading, an
+  // empty domain, or a section without a topic all look and read the same.
+  const noTopic = (
+    <PrimaryResourceStage
+      primaryResource={null}
+      loading={false}
+      error={null}
+      emptyTitle="No topic selected"
+      emptyDescription="Choose a section or topic from the course navigation to load its questions."
+      onRetry={resources.refetch}
+    />
+  );
+
   const preview: ReactNode = (() => {
-    if (workspace.sectionsLoading && workspace.sections.length === 0) {
-      return (
-        <EmptyState
-          title="No topic selected"
-          message="Choose a topic from the course navigation to load its questions."
-        />
-      );
-    }
     if (workspace.sectionsError && workspace.sections.length === 0) {
       return (
         <MainError
           title="Unable to load this domain"
           message={workspace.sectionsError}
           onRetry={workspace.retrySections}
-        />
-      );
-    }
-    if (!workspace.activeSection) {
-      if (workspace.sections.length === 0) {
-        return (
-          <EmptyState
-            title="This domain has no sections yet"
-            message="Choose another domain from the course navigation while this one is being prepared."
-          />
-        );
-      }
-      return (
-        <PrimaryResourceStage
-          primaryResource={null}
-          loading={false}
-          error={null}
-          emptyTitle="No topic selected"
-          emptyDescription="Choose a section or topic from the course navigation to load its questions."
-          onRetry={resources.refetch}
         />
       );
     }
@@ -143,16 +128,7 @@ export default function WorkspaceMain({
           />
         );
       }
-      return (
-        <PrimaryResourceStage
-          primaryResource={null}
-          loading={false}
-          error={null}
-          emptyTitle="No topic selected"
-          emptyDescription="Choose a topic from the course navigation to load its questions."
-          onRetry={resources.refetch}
-        />
-      );
+      return noTopic;
     }
     if (workspace.topicLoading && !workspace.topicDetails) {
       return (
