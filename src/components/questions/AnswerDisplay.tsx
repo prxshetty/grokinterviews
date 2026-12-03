@@ -119,6 +119,8 @@ type AnswerDisplayProps = {
   onRetry?: () => void;
   isRetrying?: boolean;
   scrollProgress?: number;
+  /** The workspace tracks reading progress in its sidebar instead. */
+  showReadingBar?: boolean;
 };
 
 export function AnswerDisplay({
@@ -129,6 +131,7 @@ export function AnswerDisplay({
   onRetry = () => { },
   isRetrying = false,
   scrollProgress = 0,
+  showReadingBar = true,
 }: AnswerDisplayProps) {
   const scrollableContainerRef = useRef<HTMLDivElement | null>(null);
   const [contentIsScrollable, setContentIsScrollable] = useState<boolean | null>(null);
@@ -178,7 +181,8 @@ export function AnswerDisplay({
   }, [isLoading, error, answerText, isCompleted, contentIsScrollable]);
 
   // Determine if progress bar should be shown (only after hydration)
-  const shouldShowProgress = isHydrated && !isCompleted && scrollProgress >= 0 && scrollProgress < 90;
+  const shouldShowProgress =
+    showReadingBar && isHydrated && !isCompleted && scrollProgress >= 0 && scrollProgress < 90;
 
   return (
     <div className="h-full overflow-y-auto" style={{ scrollbarGutter: 'stable' }}>

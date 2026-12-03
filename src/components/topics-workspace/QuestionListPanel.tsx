@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Check } from 'lucide-react';
+import { Bookmark, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { WorkspaceQuestion, WorkspaceState } from './useWorkspace';
 import DifficultyBadge from './DifficultyBadge';
@@ -36,7 +36,9 @@ export default function QuestionListPanel({
   if (workspace.filteredQuestions.length === 0) {
     return (
       <p className="py-6 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-paper-muted">
-        No matching questions
+        {workspace.bookmarkedOnly
+          ? 'No bookmarked questions in this topic'
+          : 'No matching questions'}
       </p>
     );
   }
@@ -57,6 +59,7 @@ export default function QuestionListPanel({
                 (item) => item.id === question.id
               );
               const active = workspace.selectedQuestion?.id === question.id;
+              const bookmarked = workspace.bookmarkedQuestionIds.has(question.id);
               return (
                 <li key={question.id}>
                   <button
@@ -92,6 +95,13 @@ export default function QuestionListPanel({
                         className="ml-1 align-middle"
                       />
                     </span>
+                    {bookmarked ? (
+                      <Bookmark
+                        className="mt-0.5 h-3 w-3 flex-shrink-0 text-paper-callout-ink"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      />
+                    ) : null}
                   </button>
                 </li>
               );

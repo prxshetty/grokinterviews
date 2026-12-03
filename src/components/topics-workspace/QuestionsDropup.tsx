@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import { X } from 'lucide-react';
+import { Bookmark, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import QuestionListPanel from './QuestionListPanel';
 import { DIFFICULTY_THEME } from './difficultyTheme';
 import type {
@@ -70,6 +71,14 @@ export default function QuestionsDropup({
     return next;
   }, [workspace.allQuestions]);
 
+  const bookmarkCount = useMemo(
+    () =>
+      workspace.allQuestions.filter((question) =>
+        workspace.bookmarkedQuestionIds.has(question.id)
+      ).length,
+    [workspace.allQuestions, workspace.bookmarkedQuestionIds]
+  );
+
   return (
     <div ref={rootRef}>
       {open && (
@@ -103,6 +112,34 @@ export default function QuestionsDropup({
                 </span>
               );
             })}
+            <span className="group relative">
+              <button
+                type="button"
+                onClick={() => workspace.setBookmarkedOnly(!workspace.bookmarkedOnly)}
+                aria-pressed={workspace.bookmarkedOnly}
+                aria-label="Bookmarked questions only"
+                className={cn(
+                  'flex h-6 w-6 items-center justify-center rounded-control border transition-colors active:scale-[0.98]',
+                  workspace.bookmarkedOnly
+                    ? 'border-transparent bg-paper-callout text-paper-callout-ink'
+                    : 'border-paper-line bg-paper-panel text-paper-muted hover:border-paper-line-strong hover:text-paper-ink'
+                )}
+              >
+                <Bookmark
+                  className={cn(
+                    'h-3 w-3',
+                    workspace.bookmarkedOnly && 'fill-current'
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full left-1/2 z-40 mb-1 -translate-x-1/2 whitespace-nowrap rounded-control border border-paper-line bg-paper-panel px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink opacity-0 shadow-paper-pop transition-opacity group-hover:opacity-100"
+              >
+                Bookmarked · {bookmarkCount}
+              </span>
+            </span>
             <button
               type="button"
               onClick={() => onOpenChange(false)}

@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
-import { Github, Menu, Search } from 'lucide-react';
+import { useEffect } from 'react';
+import { Github, Users } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
+import { useVisitorCount } from '@/hooks/data/useVisitorCount';
 import SettingsMenu from './SettingsMenu';
 import { useTopicsShell } from './TopicsShell';
 
@@ -23,26 +24,22 @@ function XLogo({ className }: { className?: string }) {
 
 export default function TopicsTopbar() {
   const pathname = usePathname();
-  const { filterQuery, setFilterQuery, setNavOpen } = useTopicsShell();
-  const desktopSearchRef = useRef<HTMLInputElement>(null);
+  const { setNavOpen } = useTopicsShell();
+  const { visitors, available } = useVisitorCount();
 
   const isWorkspace = Boolean(
     pathname === '/topics' || pathname?.startsWith('/topics/')
   );
-  const searchPlaceholder = 'Search sections & topics...';
+  const learnerLabel =
+    available && visitors !== null && visitors > 0
+      ? `${visitors.toLocaleString('en-US')} learners`
+      : null;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        if (window.matchMedia('(min-width: 768px)').matches) {
-          desktopSearchRef.current?.focus();
-        } else {
-          setNavOpen(true);
-        }
-      }
-      if (event.key === 'Escape') {
-        desktopSearchRef.current?.blur();
+        setNavOpen(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -57,17 +54,6 @@ export default function TopicsTopbar() {
     <div className="flex-shrink-0 border-b border-paper-line bg-paper">
       <header className="relative flex h-[54px] w-full items-center gap-3 px-2">
         <div className="flex min-w-0 items-center gap-1.5">
-          {isWorkspace && (
-            <button
-              type="button"
-              onClick={openNav}
-              id="topics-nav-trigger"
-              className="flex h-9 w-9 items-center justify-center rounded-control border border-paper-line bg-paper-panel text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink active:scale-[0.97] xl:hidden"
-              aria-label="Open course navigation"
-            >
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
           <Link href="/topics" className="flex min-w-0 items-center gap-2">
             <Logo
               size="sm"
@@ -81,23 +67,31 @@ export default function TopicsTopbar() {
         </div>
 
         <div className="ml-auto flex items-center gap-1.5">
-          <label className="relative hidden items-center md:flex">
-            <Search
-              className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-paper-muted"
-              aria-hidden="true"
-            />
-            <input
-              ref={desktopSearchRef}
-              value={filterQuery}
-              onChange={(event) => setFilterQuery(event.target.value)}
-              placeholder={searchPlaceholder}
-              aria-label="Search domains, sections, and topics"
-              className="h-9 w-56 rounded-control border border-paper-line bg-paper-sheet pl-8 pr-14 font-mono text-xs text-paper-ink outline-none transition-colors placeholder:text-paper-muted lg:w-72"
-            />
-            <span className="pointer-events-none absolute right-2 rounded border border-paper-line px-1.5 py-0.5 font-mono text-[10px] text-paper-muted">
-              Ctrl K
-            </span>
-          </label>
+          {isWorkspace && (
+            <button
+              type="button"
+              onClick={openNav}
+              id="topics-nav-trigger"
+              aria-label={
+                learnerLabel
+                  ? `${learnerLabel}. Open course navigation`
+                  : 'Open course navigation'
+              }
+              title={
+                learnerLabel
+                  ? `${learnerLabel} · Open course navigation`
+                  : 'Open course navigation'
+              }
+              className="flex h-9 items-center gap-1.5 rounded-control border border-paper-line bg-paper-panel px-2 text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink active:scale-[0.97]"
+            >
+              <Users className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+              {learnerLabel ? (
+                <span className="hidden font-mono text-[10px] font-semibold sm:inline">
+                  {visitors?.toLocaleString('en-US')}
+                </span>
+              ) : null}
+            </button>
+          )}
 
           <SettingsMenu />
 

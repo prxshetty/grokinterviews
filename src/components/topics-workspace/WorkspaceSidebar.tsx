@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Folder, FolderOpen, Loader2, RotateCw, Search } from 'lucide-react';
-import { DOMAIN_OPTIONS } from '@/config/domain.constants';
+import { Folder, FolderOpen, Loader2, RotateCw, Search, X } from 'lucide-react';
+import { DOMAIN_OPTIONS, getDomainLabel } from '@/config/domain.constants';
 import {
   Sheet,
   SheetContent,
@@ -16,11 +16,29 @@ import { cn } from '@/lib/utils';
 import { useTopicsShell } from './TopicsShell';
 import type { WorkspaceSection, WorkspaceTopic } from './useWorkspace';
 
+interface SearchTopic extends WorkspaceTopic {
+  domainId: string;
+  sectionId: string;
+  sectionName: string;
+}
+
+interface SearchTopicSource {
+  id: number;
+  name: string;
+  section_id?: number | undefined;
+}
+
+interface SectionHeaderSource {
+  id: number;
+  name: string;
+}
+
 interface SidebarTreeProps {
   domain: string;
   sections: WorkspaceSection[];
   activeSectionId: string | null;
   topics: WorkspaceTopic[];
+  searchTopics: SearchTopic[];
   activeTopicId: string | null;
   sectionsLoading: boolean;
   topicsLoading: boolean;
@@ -28,6 +46,7 @@ interface SidebarTreeProps {
   topicsError: string | null;
   onSelectSection: (sectionId: string) => void;
   onSelectTopic: (topicId: string) => void;
+  onOpenSearchTopic: (topic: SearchTopic) => void;
   retrySections: () => void;
   retryTopics: () => void;
   isCurrentDomainCollapsed: boolean;
@@ -59,6 +78,7 @@ export function SidebarTree({
   sections,
   activeSectionId,
   topics,
+  searchTopics,
   activeTopicId,
   sectionsLoading,
   topicsLoading,
@@ -66,6 +86,7 @@ export function SidebarTree({
   topicsError,
   onSelectSection,
   onSelectTopic,
+  onOpenSearchTopic,
   retrySections,
   retryTopics,
   isCurrentDomainCollapsed,
@@ -75,8 +96,23 @@ export function SidebarTree({
   onNavigate,
   className,
 }: SidebarTreeProps) {
-  const { filterQuery } = useTopicsShell();
+  const { filterQuery, setFilterQuery } = useTopicsShell();
   const query = filterQuery.trim().toLowerCase();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    searchInputRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setFilterQuery('');
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [searchOpen, setFilterQuery]);
 
   const filteredDomains = useMemo(
     () =>
@@ -108,12 +144,62 @@ export function SidebarTree({
 
   const showTopics = Boolean(activeSectionId) && (!query || filteredTopics.length > 0);
 
+  // The active section's topics are loaded on demand; search results cover the
+  // rest of the domain so nested topics can be found from any section.
+  const matchingTopics = useMemo(() => {
+    if (!query) return [];
+    return searchTopics.filter(
+      (topic) =>
+        topic.label.toLowerCase().includes(query) &&
+        !(
+          topic.domainId === domain &&
+          topics.some((activeTopic) => activeTopic.id === topic.id)
+        )
+    );
+  }, [domain, query, searchTopics, topics]);
+
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      <div className="px-1">
+      <div className="relative flex h-5 items-center justify-between px-1">
         <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
           Course
         </p>
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          aria-label="Search sections and topics"
+          title="Search sections and topics"
+          className="flex h-5 w-5 items-center justify-center rounded-[4px] text-paper-muted transition-colors hover:bg-paper-panel hover:text-paper-ink"
+        >
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+
+        {searchOpen && (
+          <div className="absolute inset-0 z-10 flex items-center gap-1 bg-paper pl-1">
+            <input
+              ref={searchInputRef}
+              value={filterQuery}
+              onChange={(event) => setFilterQuery(event.target.value)}
+              onBlur={() => {
+                if (!filterQuery.trim()) setSearchOpen(false);
+              }}
+              placeholder="Search..."
+              aria-label="Search domains, sections, and topics"
+              className="min-w-0 flex-1 bg-transparent font-mono text-[10px] text-paper-ink outline-none placeholder:text-paper-muted focus:!outline-none focus-visible:!outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setFilterQuery('');
+                setSearchOpen(false);
+              }}
+              aria-label="Close search"
+              className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-control bg-paper text-paper-muted transition-colors hover:text-paper-ink"
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       <nav className="flex flex-col gap-0.5" aria-label="Domains, sections, and topics">
@@ -121,7 +207,7 @@ export function SidebarTree({
           const isCurrent = item.id === domain;
           const expanded = isCurrent && !isCurrentDomainCollapsed;
           const rowClass = cn(
-            'flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left font-mono text-xs font-semibold transition-colors',
+            'flex w-full items-center gap-2 rounded-control px-1 py-1.5 text-left font-mono text-xs font-semibold transition-colors',
             isCurrent
               ? 'text-paper-ink'
               : 'text-paper-muted hover:bg-paper-panel hover:text-paper-ink'
@@ -179,7 +265,7 @@ export function SidebarTree({
                     </div>
                   )}
 
-                  {query && filteredSections.length === 0 && (
+                  {query && filteredSections.length === 0 && matchingTopics.length === 0 && (
                     <p className="px-2 py-3 font-mono text-[10px] leading-4 text-paper-muted">
                       No sections or topics match “{filterQuery}”.
                     </p>
@@ -276,6 +362,37 @@ export function SidebarTree({
             </div>
           );
         })}
+
+        {matchingTopics.length > 0 && (
+          <div className="mt-2 border-t border-paper-line pt-2">
+            <p className="px-2 pb-1 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-paper-muted">
+              Matching topics
+            </p>
+            <ul className="space-y-0.5">
+              {matchingTopics.map((topic) => (
+                <li key={`${topic.domainId}:${topic.id}`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenSearchTopic(topic);
+                      onNavigate?.();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-[5px] px-2 py-1.5 text-left font-mono text-[10px] leading-4 text-paper-muted transition-colors hover:bg-paper-panel hover:text-paper-ink"
+                  >
+                    <span className="line-clamp-2 min-w-0 flex-1">
+                      {topic.label}
+                    </span>
+                    <span className="max-w-[110px] flex-shrink-0 truncate text-right text-[8px] opacity-70">
+                      {topic.domainId === domain
+                        ? topic.sectionName
+                        : `${getDomainLabel(topic.domainId)} · ${topic.sectionName}`}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </nav>
 
       {filteredDomains.length === 0 && (
@@ -310,9 +427,60 @@ export default function WorkspaceSidebar({
   ...props
 }: WorkspaceSidebarProps) {
   const pathname = usePathname();
-  const { filterQuery, setFilterQuery, navOpen, setNavOpen } = useTopicsShell();
+  const router = useRouter();
+  const { filterQuery, navOpen, setNavOpen } = useTopicsShell();
   const [isCurrentDomainCollapsed, setCurrentDomainCollapsed] = useState(false);
   const [isActiveSectionCollapsed, setActiveSectionCollapsed] = useState(false);
+  const [searchTopics, setSearchTopics] = useState<SearchTopic[] | null>(null);
+
+  // Search spans every domain, so a term like "SGD" works even while the
+  // workspace is showing a different domain. Loaded once on first search.
+  useEffect(() => {
+    if (!filterQuery.trim() || searchTopics) return;
+
+    let cancelled = false;
+    const load = async () => {
+      const groups = await Promise.all(
+        DOMAIN_OPTIONS.map(async (option) => {
+          const [topicsResponse, headersResponse] = await Promise.all([
+            fetch(`/api/topics?domain=${encodeURIComponent(option.id)}`),
+            fetch(`/api/section-headers?domain=${encodeURIComponent(option.id)}`),
+          ]);
+          if (!topicsResponse.ok || !headersResponse.ok) return [];
+
+          const [topics, headers] = (await Promise.all([
+            topicsResponse.json(),
+            headersResponse.json(),
+          ])) as [SearchTopicSource[], SectionHeaderSource[]];
+          const sectionNames = new Map(
+            headers.map((header) => [header.id, header.name])
+          );
+
+          const next: SearchTopic[] = [];
+          for (const topic of topics) {
+            if (topic.section_id === undefined) continue;
+            next.push({
+              id: `topic-${topic.id}`,
+              label: topic.name,
+              domainId: option.id,
+              sectionId: `header-${topic.section_id}`,
+              sectionName: sectionNames.get(topic.section_id) ?? '',
+            });
+          }
+          return next;
+        })
+      );
+      if (!cancelled) setSearchTopics(groups.flat());
+    };
+
+    void load().catch(() => {
+      if (!cancelled) setSearchTopics([]);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [filterQuery, searchTopics]);
 
   useEffect(() => {
     if (filterQuery.trim()) setCurrentDomainCollapsed(false);
@@ -329,6 +497,17 @@ export default function WorkspaceSidebar({
   const toggleActiveSection = useCallback(() => {
     setActiveSectionCollapsed((collapsed) => !collapsed);
   }, []);
+
+  const openSearchTopic = useCallback(
+    (topic: SearchTopic) => {
+      const params = new URLSearchParams({
+        category: topic.sectionId,
+        subtopic: topic.id,
+      });
+      router.push(`/topics/${topic.domainId}?${params.toString()}`, { scroll: false });
+    },
+    [router]
+  );
 
   const closeNav = useCallback(() => {
     setNavOpen(false);
@@ -349,6 +528,8 @@ export default function WorkspaceSidebar({
       <aside className={cn(className, 'auto-hide-scrollbar')} aria-label="Course navigation">
         <SidebarTree
           {...props}
+          searchTopics={searchTopics ?? []}
+          onOpenSearchTopic={openSearchTopic}
           isCurrentDomainCollapsed={isCurrentDomainCollapsed}
           onToggleCurrentDomain={toggleCurrentDomain}
           isActiveSectionCollapsed={isActiveSectionCollapsed}
@@ -368,25 +549,11 @@ export default function WorkspaceSidebar({
             </SheetDescription>
           </SheetHeader>
           <div className="flex h-full flex-col">
-            <div className="flex-shrink-0 border-b border-paper-line px-3 pb-3 pt-10">
-              <label className="relative flex items-center">
-                <Search
-                  className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-paper-muted"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={filterQuery}
-                  onChange={(event) => setFilterQuery(event.target.value)}
-                  placeholder="Search sections & topics..."
-                  aria-label="Search domains, sections, and topics"
-                  className="h-10 w-full rounded-control border border-paper-line bg-paper-sheet pl-8 pr-3 font-mono text-base text-paper-ink outline-none placeholder:text-paper-muted"
-                />
-              </label>
-            </div>
-            <div className="paper-scroll auto-hide-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-3">
+            <div className="paper-scroll auto-hide-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-6">
               <SidebarTree
                 {...props}
+                searchTopics={searchTopics ?? []}
+                onOpenSearchTopic={openSearchTopic}
                 onNavigate={closeNav}
                 isCurrentDomainCollapsed={isCurrentDomainCollapsed}
                 onToggleCurrentDomain={toggleCurrentDomain}

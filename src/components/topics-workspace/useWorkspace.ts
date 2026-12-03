@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import TopicDataService from '@/services/TopicDataService';
 import { DOMAIN_OPTIONS, type DomainOption } from '@/config/domain.constants';
 import type { QuestionType, TopicResponse } from '@/types/topics';
+import { useBookmarkedQuestionIds } from '@/hooks/questions/useBookmarkedQuestionIds';
 
 export interface WorkspaceSection {
   id: string;
@@ -60,6 +61,9 @@ export interface WorkspaceState {
   questions: WorkspaceQuestion[];
   filteredQuestions: WorkspaceQuestion[];
   difficulty: DifficultyFilter | null;
+  bookmarkedOnly: boolean;
+  bookmarkedQuestionIds: ReadonlySet<number>;
+  setBookmarkedOnly: (bookmarkedOnly: boolean) => void;
   selectedQuestion: WorkspaceQuestion | null;
   selectedIndex: number;
   selectedTopicNumericId: number | null;
@@ -281,15 +285,19 @@ export function useWorkspace(domain: string): WorkspaceState {
     ? (difficultyParam as DifficultyFilter)
     : null;
 
-  const filteredQuestions = useMemo(
-    () =>
-      difficulty
-        ? allQuestions.filter(
-            (question) => normalizeDifficulty(question.difficulty) === difficulty
-          )
-        : allQuestions,
-    [allQuestions, difficulty]
-  );
+  const bookmarkedQuestionIds = useBookmarkedQuestionIds();
+  const bookmarkedOnly = searchParams.get('bookmarked') === '1';
+
+  const filteredQuestions = useMemo(() => {
+    const byDifficulty = difficulty
+      ? allQuestions.filter(
+          (question) => normalizeDifficulty(question.difficulty) === difficulty
+        )
+      : allQuestions;
+    return bookmarkedOnly
+      ? byDifficulty.filter((question) => bookmarkedQuestionIds.has(question.id))
+      : byDifficulty;
+  }, [allQuestions, difficulty, bookmarkedOnly, bookmarkedQuestionIds]);
 
   const selectedQuestionId = useMemo(() => {
     const raw = searchParams.get('q');
@@ -407,6 +415,19 @@ export function useWorkspace(domain: string): WorkspaceState {
     [updateSearch]
   );
 
+  const setBookmarkedOnly = useCallback(
+    (next: boolean) => {
+      updateSearch((params) => {
+        if (next) {
+          params.set('bookmarked', '1');
+        } else {
+          params.delete('bookmarked');
+        }
+      });
+    },
+    [updateSearch]
+  );
+
   return {
     domain,
     domainOption,
@@ -427,6 +448,9 @@ export function useWorkspace(domain: string): WorkspaceState {
     questions: allQuestions,
     filteredQuestions,
     difficulty,
+    bookmarkedOnly,
+    bookmarkedQuestionIds,
+    setBookmarkedOnly,
     selectedQuestion,
     selectedIndex,
     selectedTopicNumericId,

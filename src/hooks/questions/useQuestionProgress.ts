@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, RefObject } from 'react';
-import { toast } from '@/hooks/use-toast';
 import { questionCache } from '@/utils/questionCache';
 
 interface UseQuestionProgressProps {
@@ -35,11 +34,17 @@ export function useQuestionProgress({
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // An explicit "incomplete" action wins over the scroll-based completion until
+  // the reader scrolls back up. Without this, re-attaching the scroll listener
+  // at 100% would immediately mark the question complete again.
+  const autoCompleteSuppressedRef = useRef(false);
 
   // Check if question is already completed on mount using cache
   useEffect(() => {
     const isCompletedFromCache = questionCache.isQuestionCompleted(questionId);
     setIsCompleted(isCompletedFromCache);
+    setScrollProgress(0);
+    autoCompleteSuppressedRef.current = false;
   }, [questionId]);
 
   useEffect(() => {
@@ -87,15 +92,24 @@ export function useQuestionProgress({
 
       setScrollProgress(percentage);
 
+      if (percentage < 80) {
+        autoCompleteSuppressedRef.current = false;
+      }
+
       // Mark as completed when 90% scrolled and not already completed AND not streaming (streaming causes near empty respunses)
-      if (percentage >= 90 && !isCompleted && !isStreaming && questionId) {
+      if (
+        percentage >= 90 &&
+        !isCompleted &&
+        !isStreaming &&
+        !autoCompleteSuppressedRef.current &&
+        questionId
+      ) {
         setIsCompleted(true); // Optimistic UI update
 
         // Store completion in cache
         questionCache.markQuestionCompleted(questionId, topicId, categoryId);
 
         onCompletionChange?.(questionId, true, topicId, categoryId);
-        toast.success("Question Completed! Your progress has been saved locally.");
       }
     };
 
@@ -119,13 +133,12 @@ export function useQuestionProgress({
   const toggleCompletion = () => {
     const newCompletedState = !isCompleted;
     setIsCompleted(newCompletedState);
+    autoCompleteSuppressedRef.current = !newCompletedState;
 
     if (newCompletedState) {
       questionCache.markQuestionCompleted(questionId, topicId, categoryId);
-      toast.success("Question Completed! Your progress has been saved locally.");
     } else {
       questionCache.markQuestionIncomplete(questionId);
-      toast.info("Question marked as incomplete. Progress updated locally.");
     }
 
     onCompletionChange?.(questionId, newCompletedState, topicId, categoryId);

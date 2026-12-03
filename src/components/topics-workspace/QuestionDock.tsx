@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import DifficultyBadge from './DifficultyBadge';
+import PaperBookmarkButton from './PaperBookmarkButton';
 import QuestionsDropup from './QuestionsDropup';
 import type { WorkspaceState } from './useWorkspace';
 
@@ -42,6 +43,20 @@ export default function QuestionDock({ workspace }: QuestionDockProps) {
 
   const showQuestionsDropup = workspace.allQuestions.length > 0;
 
+  const bookmarkTarget =
+    question &&
+    workspace.selectedQuestionTopicId !== null &&
+    workspace.selectedCategoryId !== null &&
+    Number.isFinite(question.id) &&
+    Number.isFinite(workspace.selectedQuestionTopicId) &&
+    Number.isFinite(workspace.selectedCategoryId)
+      ? {
+          questionId: question.id,
+          topicId: workspace.selectedQuestionTopicId,
+          categoryId: workspace.selectedCategoryId,
+        }
+      : null;
+
   return (
     <section
       className={cn(
@@ -71,6 +86,14 @@ export default function QuestionDock({ workspace }: QuestionDockProps) {
                 aria-hidden="true"
               />
               <DifficultyBadge difficulty={question.difficulty} />
+              {bookmarkTarget ? (
+                <PaperBookmarkButton
+                  questionId={bookmarkTarget.questionId}
+                  topicId={bookmarkTarget.topicId}
+                  categoryId={bookmarkTarget.categoryId}
+                  className="h-6 px-1.5 py-0"
+                />
+              ) : null}
             </>
           ) : null}
         </div>

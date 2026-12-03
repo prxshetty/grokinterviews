@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Loader2, RefreshCw } from 'lucide-react';
 import { AnswerDisplay } from '@/components/questions/AnswerDisplay';
 import { useQuestionAnswer } from '@/hooks/questions/useQuestionAnswer';
+import { useQuestionProgress } from '@/hooks/questions/useQuestionProgress';
 import {
   AI_CONFIG_CHANGED_EVENT,
   getAIConfigSetupMessage,
@@ -28,6 +29,7 @@ export default function AnswerPanel({
   const { setSettingsOpen } = useTopicsShell();
   const [copied, setCopied] = useState(false);
   const [, setConfigRevision] = useState(0);
+  const answerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const refresh = () => setConfigRevision((value) => value + 1);
@@ -65,6 +67,18 @@ export default function AnswerPanel({
 
   const answerText = (hasPredefinedAnswer ? question.answer_text : generatedAnswer) ?? '';
 
+  const { isCompleted, toggleCompletion } = useQuestionProgress({
+    questionId: question.id,
+    topicId,
+    categoryId,
+    domain,
+    answerRef,
+    isExpanded: true,
+    hasAnswer: Boolean(answerText),
+    isStreaming: isGenerating,
+    onCompletionChange: undefined,
+  });
+
   const copyAnswer = async () => {
     if (!answerText) return;
     try {
@@ -91,7 +105,7 @@ export default function AnswerPanel({
         </div>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div ref={answerRef} className="flex min-h-0 flex-1 overflow-hidden">
         {needsSetup ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <p className="max-w-xs font-sans text-sm leading-6 text-paper-muted">
@@ -131,15 +145,37 @@ export default function AnswerPanel({
             answerText={answerText || null}
             isLoading={isGenerating}
             error={error}
-            isCompleted={false}
+            isCompleted={isCompleted}
             onRetry={retryGeneration}
-            scrollProgress={100}
+            showReadingBar={false}
           />
         )}
       </div>
 
       {answerText ? (
         <div className="flex flex-shrink-0 items-center justify-end gap-1 pt-2">
+          <button
+            type="button"
+            onClick={toggleCompletion}
+            aria-pressed={isCompleted}
+            aria-label={
+              isCompleted ? 'Mark question as incomplete' : 'Mark question as complete'
+            }
+            className={`group relative flex h-7 w-7 items-center justify-center rounded-control border transition-colors active:scale-[0.98] ${
+              isCompleted
+                ? 'border-transparent bg-paper-accent text-paper-accent-ink'
+                : 'border-paper-line bg-paper-sheet text-paper-muted hover:border-paper-line-strong hover:text-paper-ink'
+            }`}
+          >
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute bottom-full right-0 z-40 mb-1 whitespace-nowrap rounded-control border border-paper-line bg-paper-panel px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-paper-ink opacity-0 shadow-paper-pop transition-opacity group-hover:opacity-100"
+            >
+              {isCompleted ? 'Completed' : 'Mark complete'}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={copyAnswer}

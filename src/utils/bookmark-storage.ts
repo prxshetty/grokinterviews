@@ -3,6 +3,15 @@
 // Storage format: Set of "topicId:categoryId:questionId" strings
 const STORAGE_KEY = 'user_bookmarks';
 
+/** Fired on `window` whenever bookmarks change in this tab. */
+export const BOOKMARKS_CHANGED_EVENT = 'bookmarks-changed';
+
+const notifyBookmarksChanged = (): void => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(BOOKMARKS_CHANGED_EVENT));
+  }
+};
+
 export interface Bookmark {
     topicId: number;
     categoryId: number;
@@ -32,6 +41,7 @@ export const addBookmark = (topicId: number, categoryId: number, questionId: num
     if (!bookmarks.has(key)) {
         bookmarks.add(key);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(bookmarks)));
+        notifyBookmarksChanged();
     }
 };
 
@@ -54,6 +64,7 @@ export const removeBookmark = (questionId: number): void => {
     if (foundKey) {
         bookmarks.delete(foundKey);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(bookmarks)));
+        notifyBookmarksChanged();
     }
 };
 
