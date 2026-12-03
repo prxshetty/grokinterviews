@@ -512,7 +512,12 @@ export default function WorkspaceSidebar({
   const closeNav = useCallback(() => {
     setNavOpen(false);
     window.setTimeout(() => {
-      document.getElementById('topics-nav-trigger')?.focus();
+      const menuTrigger = document.getElementById('topics-menu-trigger');
+      const trigger =
+        menuTrigger && menuTrigger.getClientRects().length > 0
+          ? menuTrigger
+          : document.getElementById('topics-nav-trigger');
+      trigger?.focus();
     }, 0);
   }, [setNavOpen]);
 
@@ -540,7 +545,8 @@ export default function WorkspaceSidebar({
       <Sheet open={navOpen} onOpenChange={(open) => (open ? setNavOpen(true) : closeNav())}>
         <SheetContent
           side="left"
-          className="topics-surface w-[min(90vw,340px)] border-r border-paper-line bg-paper p-0"
+          hideCloseButton
+          className="topics-surface w-[min(80vw,320px)] border-r border-paper-line bg-paper p-0"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Course navigation</SheetTitle>

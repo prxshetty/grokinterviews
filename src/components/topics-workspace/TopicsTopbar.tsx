@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { Github, Users } from 'lucide-react';
+import { Github, Menu, Users } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { useVisitorCount } from '@/hooks/data/useVisitorCount';
 import SettingsMenu from './SettingsMenu';
@@ -54,6 +54,18 @@ export default function TopicsTopbar() {
     <div className="flex-shrink-0 border-b border-paper-line bg-paper">
       <header className="relative flex h-[54px] w-full items-center gap-3 px-2">
         <div className="flex min-w-0 items-center gap-1.5">
+          {isWorkspace && (
+            <button
+              type="button"
+              onClick={openNav}
+              id="topics-menu-trigger"
+              aria-label="Open course navigation"
+              title="Browse topics and sections"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-control border border-paper-line bg-paper-panel text-paper-muted transition-colors hover:border-paper-line-strong hover:text-paper-ink active:scale-[0.97] xl:hidden"
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
           <Link href="/topics" className="flex min-w-0 items-center gap-2">
             <Logo
               size="sm"

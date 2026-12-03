@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   authors: [{ name: 'GrokInterviews Team' }],
   creator: 'GrokInterviews',
   publisher: 'GrokInterviews',
+  metadataBase: new URL('https://grokinterviews.vercel.app'),
   formatDetection: {
     email: false,
     address: false,
@@ -46,16 +47,29 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://grokinterviews.com',
+    url: 'https://grokinterviews.vercel.app',
     title: 'GrokInterviews - AI-Powered Interview Preparation',
     description: 'Ace your tech interviews with an AI-enhanced platform. 3.6M+ resources, 81K+ questions across AI, Web Dev, System Design, DSA, and ML.',
     siteName: 'GrokInterviews',
+    images: [
+      {
+        url: '/twitter-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'GrokInterviews workspace for AI, Web Development, System Design, DSA and ML interview prep',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'GrokInterviews - AI-Powered Interview Preparation',
     description: 'Ace your tech interviews with an AI-enhanced platform. 3.6M+ resources, 81K+ questions across AI, Web Dev, System Design, DSA, and ML.',
-    images: ['/twitter-image.png'],
+    images: [
+      {
+        url: '/twitter-image.png',
+        alt: 'GrokInterviews workspace for AI, Web Development, System Design, DSA and ML interview prep',
+      },
+    ],
   },
 };
 
@@ -100,7 +114,6 @@ export default function RootLayout({
         {/* Preload critical CSS - removed problematic hardcoded CSS link */}
 
         {/* Performance hints */}
-        <meta name="description" content="Ace your tech interviews with an AI-enhanced platform. 3.6M+ resources, 50K+ questions across AI, Web Dev, System Design, DSA, and ML." />
         <meta name="format-detection" content="telephone=no" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
