@@ -81,6 +81,26 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/*
+          Apply the persisted theme before first paint. The theme provider only
+          resolves localStorage after hydration, which otherwise flashes the
+          light theme for ~150ms when the saved/system theme is dark.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function () {
+                try {
+                  var stored = localStorage.getItem('theme');
+                  var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  var dark = stored === 'dark' || ((stored === 'system' || !stored) && systemDark);
+                  var root = document.documentElement;
+                  root.classList.toggle('dark', dark);
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
         {/* Google Tag Manager */}
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZ5J966P" />
         <script

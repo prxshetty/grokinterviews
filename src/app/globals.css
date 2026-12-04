@@ -11,6 +11,8 @@
 
 @layer base {
   :root {
+    color-scheme: light;
+
     /* Brand Colors */
     --brand-primary: #000000;
     /* Black */
@@ -85,6 +87,8 @@
   }
 
   .dark {
+    color-scheme: dark;
+
     /* Design System - Dark Mode */
     --background: 0 0% 0%;
     /* Pure black background */
