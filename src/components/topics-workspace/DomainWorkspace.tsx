@@ -131,6 +131,21 @@ export default function DomainWorkspace({ domain }: DomainWorkspaceProps) {
   }, [questionId]);
 
   useEffect(() => {
+    if (!resourcesExpanded) return;
+
+    // Collapse when a pointer presses anywhere outside either picker instance.
+    // The desktop and mobile pickers are both mounted, so match on any of them.
+    const handlePointerDown = (event: globalThis.PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-resource-picker]')) return;
+      setResourcesExpanded(false);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [resourcesExpanded]);
+
+  useEffect(() => {
     const shell = document.querySelector('.topics-surface');
     const scroller = Array.from(shell?.children ?? []).find((element) =>
       element.classList.contains('paper-scroll')

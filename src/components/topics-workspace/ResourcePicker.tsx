@@ -81,6 +81,7 @@ export default function ResourcePicker({
           : 'relative rounded-paper border border-paper-line'
       )}
       aria-label="Resources"
+      data-resource-picker
     >
       {expanded && (
         <div
